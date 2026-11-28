@@ -7104,6 +7104,38 @@
         ]
       }
     },
+    "/v1/gdp": {
+      "get": {
+        "operationId": "GdpController_get",
+        "parameters": [
+          {
+            "name": "quarters",
+            "required": false,
+            "in": "query",
+            "description": "Number of recent quarters in quarters and index.history, 1-200, default 20",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GdpResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "GDP of Poland: real growth quarter on quarter (seasonally adjusted) and year on year with the EU and the euro area, the technical recession test (two consecutive quarters of falling GDP), the finwire index finwire_quarters_without_recession, yearly growth and the latest forecasts of the European Commission, OECD and NBP.",
+        "tags": [
+          "Macro"
+        ]
+      }
+    },
     "/v1/parental-leave-plan": {
       "get": {
         "operationId": "ParentalLeavePlanController_get",
@@ -35589,6 +35621,22 @@
           "data": {
             "type": "object",
             "description": "Projection of the dataset cumulative-inflation (see /v1/datasets/cumulative-inflation)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "GdpResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset gdp (see /v1/datasets/gdp)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"

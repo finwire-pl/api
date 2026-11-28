@@ -3353,6 +3353,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/gdp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GDP of Poland: real growth quarter on quarter (seasonally adjusted) and year on year with the EU and the euro area, the technical recession test (two consecutive quarters of falling GDP), the finwire index finwire_quarters_without_recession, yearly growth and the latest forecasts of the European Commission, OECD and NBP. */
+        get: operations["GdpController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/parental-leave-plan": {
         parameters: {
             query?: never;
@@ -13723,6 +13740,11 @@ export interface components {
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        GdpResponseDto: {
+            /** @description Projection of the dataset gdp (see /v1/datasets/gdp) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         ParentalLeavePlanResponseDto: {
             /** @description Projection of the dataset parental-leave-plan (see /v1/datasets/parental-leave-plan) */
             data: Record<string, never>;
@@ -18108,6 +18130,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CumulativeInflationResponseDto"];
+                };
+            };
+        };
+    };
+    GdpController_get: {
+        parameters: {
+            query?: {
+                /** @description Number of recent quarters in quarters and index.history, 1-200, default 20 */
+                quarters?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GdpResponseDto"];
                 };
             };
         };
