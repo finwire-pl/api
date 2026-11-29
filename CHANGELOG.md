@@ -3,6 +3,14 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-11-29
+
+### Changed
+
+- `GET /v1/fuel-forecast` (method version 2): every horizon 1-12 is now returned; a horizon below the accuracy gate is no longer hidden but flagged. New fields per horizon: `passedGate`, `accuracy` (`ok`, `below_naive`, `uncalibrated`, `insufficient`), `accuracyNote`, `errorVsPriceUnchanged` (backtest error divided by the "price unchanged" error) and `changeBreakdownPln.season` (calendar-month effect). New per fuel: `flaggedHorizons`. `hiddenHorizons` is kept and is always empty. `brentPath` is `steo_spliced` (EIA Short-Term Energy Outlook path scaled to the current spot); the USD/PLN rate is the NBP rate of the forecast day (no Finwire FXcast). Gate: error at most 1.05 x "price unchanged" and 80% range coverage 70-90%.
+- `finwire_fuelcast_pb95_3m`, `finwire_fuelcast_diesel_3m`, `finwire_fuelcast_lpg_3m` in `/v1/finwire-index` always have a value; `accuracy`, `passedGate` and both errors are in `extra`.
+- MCP server 1.55.0: `get_fuel_forecast` returns every horizon with the accuracy flag note.
+
 ## 2026-11-28
 
 ### Added
