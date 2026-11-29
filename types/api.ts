@@ -3285,6 +3285,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/fuel-forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** finwire forecast of the monthly average pump price of petrol 95, diesel and LPG in Poland 1-12 months ahead (Finwire Fuelcast; finwire_fuelcast_pb95_3m, finwire_fuelcast_diesel_3m, finwire_fuelcast_lpg_3m): point with taxes under the rules known on the forecast day and with tax cuts extended, 50% and 80% ranges, breakdown of the change per litre, price per litre on the EIA Brent path, backtest accuracy and accuracy of resolved frozen forecasts. Only horizons that passed the accuracy gate. A model forecast, not investment advice. */
+        get: operations["FuelForecastController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/oil-forecasts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Brent crude oil price forecasts of institutions (EIA Short-Term Energy Outlook): latest edition by month in USD per barrel with yearly averages, Brent spot monthly averages for 5 years, and past EIA 12-month forecasts against the actual average with the error in percent. */
+        get: operations["FuelForecastController_oil"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ofe": {
         parameters: {
             query?: never;
@@ -3464,6 +3498,40 @@ export interface paths {
         };
         /** Polish income tax on a salary from an employment contract abroad (PIT z zagranicy) for a Polish tax resident: method of the double tax treaty for the tax year (exemption with progression or proportional credit, after the MLI convention), each monthly payment converted at the NBP average rate of the last business day before the payment, 30% of the foreign per diem exempt for each day abroad, employee costs, the abolition relief (ulga abolicyjna) with its cap, the tax due in Poland, the surcharge or refund, whether a return (PIT-36 with PIT/ZG, PIT/O) is needed and the filing deadline. Covers 14 countries where most Poles work abroad. */
         get: operations["ForeignIncomePitController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/healthcare/queues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Waiting times for treatment financed by the NFZ (National Health Fund) by voivodeship: for each benefit of the finwire basket (6 specialists, knee and hip replacement, cataract surgery, MRI, CT), the median and quartiles of the forecast waiting time (PCUŚ) in days across facilities, number of facilities, patients waiting and removed from the queue. Monthly snapshot; aggregates only, no facilities or doctors. Source: NFZ, https://api.nfz.gov.pl/ */
+        get: operations["HealthcareController_queues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/healthcare/regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** finwire Healthcare Index (finwire_healthcare_index, 0-100), finwire Access to Care Index (finwire_care_access_index, days) and finwire Care Funding Index (finwire_care_funding_per_capita, PLN of NFZ contracts per inhabitant) for 16 voivodeships and Poland, with doctors and nurses per 10,000, healthy life years, deaths under 65, monthly trend, the rank correlation of money and waiting time, health expenditure in EU countries (Eurostat) and the statutory minimum of public health spending in % of GDP */
+        get: operations["HealthcareController_regions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -13606,6 +13674,16 @@ export interface components {
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        FuelForecastResponseDto: {
+            /** @description Projection of the dataset fuel-forecast (see /v1/datasets/fuel-forecast) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        OilForecastsResponseDto: {
+            /** @description Projection of the dataset oil-forecasts (see /v1/datasets/oil-forecasts) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         OfeResponseDto: {
             /** @description Projection of the dataset ofe (see /v1/datasets/ofe) */
             data: Record<string, never>;
@@ -13772,6 +13850,16 @@ export interface components {
         };
         ForeignIncomePitResponseDto: {
             /** @description Projection of the dataset foreign-income-pit (see /v1/datasets/foreign-income-pit) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        HealthcareQueuesResponseDto: {
+            /** @description Projection of the dataset healthcare-queues (see /datasets/healthcare-queues) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        HealthcareRegionsResponseDto: {
+            /** @description Projection of the dataset healthcare (see /datasets/healthcare) */
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
@@ -18024,6 +18112,49 @@ export interface operations {
             };
         };
     };
+    FuelForecastController_get: {
+        parameters: {
+            query?: {
+                /** @description One of pb95, diesel, lpg; default all */
+                fuel?: string;
+                /** @description Months ahead, 1-12 (1 = next calendar month); default all published */
+                horizon?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FuelForecastResponseDto"];
+                };
+            };
+        };
+    };
+    FuelForecastController_oil: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OilForecastsResponseDto"];
+                };
+            };
+        };
+    };
     OfeController_get: {
         parameters: {
             query?: {
@@ -18354,6 +18485,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ForeignIncomePitResponseDto"];
+                };
+            };
+        };
+    };
+    HealthcareController_queues: {
+        parameters: {
+            query?: {
+                /** @description Benefit key from `basket` in the response, e.g. ortopedia, zacma, rezonans; omit for the whole basket */
+                benefit?: string;
+                /** @description Voivodeship TERYT code (2 digits), slug or PL for Poland; omit for 16 voivodeships and Poland. With benefit: monthly history in `history` */
+                voivodeship?: string;
+                /** @description 1 stable (default), 2 urgent (the doctor marks urgency on the referral) */
+                case?: "1" | "2";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthcareQueuesResponseDto"];
+                };
+            };
+        };
+    };
+    HealthcareController_regions: {
+        parameters: {
+            query?: {
+                /** @description Voivodeship TERYT code (2 digits) or slug: `regions` keeps only that voivodeship; Poland is always in `poland` */
+                voivodeship?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthcareRegionsResponseDto"];
                 };
             };
         };
