@@ -2041,6 +2041,67 @@
         ]
       }
     },
+    "/v1/series/silver": {
+      "get": {
+        "operationId": "MacroController_silver",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SilverResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Silver price, monthly average: USD per troy ounce from the World Bank Pink Sheet and PLN per ounce and per 1 g at the monthly average NBP USD rate; month-on-month, 1y, 3y, 5y and 10y changes, all-time highs in PLN and USD, 12-month average, gold/silver ratio (finwire_gold_silver_ratio)",
+        "tags": [
+          "Macro and prices"
+        ]
+      }
+    },
+    "/v1/series/silver/history": {
+      "get": {
+        "operationId": "MacroController_silverHistory",
+        "parameters": [
+          {
+            "name": "range",
+            "required": false,
+            "in": "query",
+            "description": "Default 5y",
+            "schema": {
+              "enum": [
+                "1y",
+                "5y",
+                "10y",
+                "max"
+              ],
+              "type": "string",
+              "example": "5y"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SilverHistoryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Monthly silver price history (USD and PLN per troy ounce, PLN per 1 g, gold/silver ratio) for a range counted back from the latest month",
+        "tags": [
+          "Macro and prices"
+        ]
+      }
+    },
     "/v1/series/gold/fineness": {
       "get": {
         "operationId": "MacroController_goldFineness",
@@ -18619,6 +18680,408 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/GoldHistoryDataDto"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "SilverPointDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "example": "2026-10",
+            "description": "Month YYYY-MM"
+          },
+          "periodLabel": {
+            "type": "string",
+            "example": "pa\u017adziernik 2026"
+          },
+          "usdOz": {
+            "type": "number",
+            "example": 57,
+            "description": "USD per troy ounce, monthly average (World Bank Pink Sheet)"
+          },
+          "usdPlnRate": {
+            "type": "number",
+            "example": 3.6512,
+            "description": "Average of NBP table A USD mid rates in the month"
+          },
+          "plnOz": {
+            "type": "number",
+            "example": 208.12,
+            "description": "PLN per troy ounce"
+          },
+          "plnG": {
+            "type": "number",
+            "example": 6.69,
+            "description": "PLN per 1 g"
+          },
+          "goldSilverRatio": {
+            "type": "number",
+            "nullable": true,
+            "example": 72.02,
+            "description": "Troy ounces of silver per troy ounce of gold (finwire_gold_silver_ratio)"
+          }
+        },
+        "required": [
+          "period",
+          "periodLabel",
+          "usdOz",
+          "usdPlnRate",
+          "plnOz",
+          "plnG",
+          "goldSilverRatio"
+        ]
+      },
+      "SilverChangeDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "example": "1y",
+            "description": "1m | 1y | 3y | 5y | 10y"
+          },
+          "months": {
+            "type": "number",
+            "example": 12
+          },
+          "fromPeriod": {
+            "type": "string",
+            "example": "2025-10"
+          },
+          "fromPlnOz": {
+            "type": "number",
+            "example": 150.4
+          },
+          "changePct": {
+            "type": "number",
+            "example": 38.4
+          },
+          "fromUsdOz": {
+            "type": "number",
+            "example": 40.1
+          },
+          "changeUsdPct": {
+            "type": "number",
+            "example": 42.1
+          }
+        },
+        "required": [
+          "period",
+          "months",
+          "fromPeriod",
+          "fromPlnOz",
+          "changePct",
+          "fromUsdOz",
+          "changeUsdPct"
+        ]
+      },
+      "SilverPeriodValueDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "example": "2026-08"
+          },
+          "periodLabel": {
+            "type": "string",
+            "example": "sierpie\u0144 2026"
+          },
+          "value": {
+            "type": "number",
+            "example": 240.5
+          }
+        },
+        "required": [
+          "period",
+          "periodLabel",
+          "value"
+        ]
+      },
+      "SilverIndexRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "finwire_gold_silver_ratio"
+          },
+          "name": {
+            "type": "string",
+            "example": "Wska\u017anik z\u0142oto do srebra finwire"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "GoldSilverRatioDto": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "$ref": "#/components/schemas/SilverIndexRefDto"
+          },
+          "period": {
+            "type": "string",
+            "example": "2026-10"
+          },
+          "periodLabel": {
+            "type": "string",
+            "example": "pa\u017adziernik 2026"
+          },
+          "value": {
+            "type": "number",
+            "example": 72.02,
+            "description": "Troy ounces of silver per troy ounce of gold, same-month averages"
+          },
+          "avg": {
+            "type": "number",
+            "example": 66.3,
+            "description": "Average over the months since `from`"
+          },
+          "min": {
+            "$ref": "#/components/schemas/SilverPeriodValueDto"
+          },
+          "max": {
+            "$ref": "#/components/schemas/SilverPeriodValueDto"
+          },
+          "shareOfMonthsBelowPct": {
+            "type": "number",
+            "example": 61.5,
+            "description": "Share of months since `from` with a lower ratio, %"
+          },
+          "months": {
+            "type": "number",
+            "example": 298
+          },
+          "from": {
+            "type": "string",
+            "example": "2002-01",
+            "description": "First month with a PLN price (NBP rate)"
+          }
+        },
+        "required": [
+          "index",
+          "period",
+          "periodLabel",
+          "value",
+          "avg",
+          "min",
+          "max",
+          "shareOfMonthsBelowPct",
+          "months",
+          "from"
+        ]
+      },
+      "SilverDataDto": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-10",
+            "description": "Latest month with data"
+          },
+          "sourceUpdatedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-03",
+            "description": "Release date of the World Bank Pink Sheet file"
+          },
+          "latest": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SilverPointDto"
+              }
+            ]
+          },
+          "previous": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SilverPointDto"
+              }
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SilverChangeDto"
+            }
+          },
+          "allTimeHighPln": {
+            "nullable": true,
+            "description": "Highest monthly average in PLN per troy ounce since plnFrom",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SilverPeriodValueDto"
+              }
+            ]
+          },
+          "allTimeHighUsd": {
+            "nullable": true,
+            "description": "Highest monthly average in USD per troy ounce since usdFrom",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SilverPeriodValueDto"
+              }
+            ]
+          },
+          "avg12mPlnOz": {
+            "type": "number",
+            "nullable": true,
+            "example": 180.4,
+            "description": "Average PLN per troy ounce over the last 12 months with data"
+          },
+          "goldSilverRatio": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoldSilverRatioDto"
+              }
+            ]
+          },
+          "plnFrom": {
+            "type": "string",
+            "nullable": true,
+            "example": "2002-01"
+          },
+          "usdFrom": {
+            "type": "string",
+            "nullable": true,
+            "example": "1960-01"
+          }
+        },
+        "required": [
+          "unit",
+          "asOf",
+          "sourceUpdatedOn",
+          "latest",
+          "previous",
+          "changes",
+          "allTimeHighPln",
+          "allTimeHighUsd",
+          "avg12mPlnOz",
+          "goldSilverRatio",
+          "plnFrom",
+          "usdFrom"
+        ]
+      },
+      "SilverResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SilverDataDto"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "SilverHistoryPointDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "example": "2026-10"
+          },
+          "usdOz": {
+            "type": "number",
+            "example": 57
+          },
+          "plnOz": {
+            "type": "number",
+            "example": 208.12
+          },
+          "plnG": {
+            "type": "number",
+            "example": 6.69
+          },
+          "goldSilverRatio": {
+            "type": "number",
+            "nullable": true,
+            "example": 72.02
+          }
+        },
+        "required": [
+          "period",
+          "usdOz",
+          "plnOz",
+          "plnG",
+          "goldSilverRatio"
+        ]
+      },
+      "SilverHistoryDataDto": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string",
+            "example": "5y",
+            "description": "1y | 5y | 10y | max (months back from the latest month)"
+          },
+          "from": {
+            "type": "string",
+            "nullable": true,
+            "example": "2021-11"
+          },
+          "to": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-10"
+          },
+          "asOf": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-10"
+          },
+          "count": {
+            "type": "number",
+            "example": 60
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SilverHistoryPointDto"
+            }
+          }
+        },
+        "required": [
+          "unit",
+          "range",
+          "from",
+          "to",
+          "asOf",
+          "count",
+          "points"
+        ]
+      },
+      "SilverHistoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SilverHistoryDataDto"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"

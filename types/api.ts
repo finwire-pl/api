@@ -1143,6 +1143,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/series/silver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Silver price, monthly average: USD per troy ounce from the World Bank Pink Sheet and PLN per ounce and per 1 g at the monthly average NBP USD rate; month-on-month, 1y, 3y, 5y and 10y changes, all-time highs in PLN and USD, 12-month average, gold/silver ratio (finwire_gold_silver_ratio) */
+        get: operations["MacroController_silver"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/series/silver/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Monthly silver price history (USD and PLN per troy ounce, PLN per 1 g, gold/silver ratio) for a range counted back from the latest month */
+        get: operations["MacroController_silverHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/series/gold/fineness": {
         parameters: {
             query?: never;
@@ -7522,6 +7556,171 @@ export interface components {
         };
         GoldHistoryResponseDto: {
             data: components["schemas"]["GoldHistoryDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        SilverPointDto: {
+            /**
+             * @description Month YYYY-MM
+             * @example 2026-10
+             */
+            period: string;
+            /** @example październik 2026 */
+            periodLabel: string;
+            /**
+             * @description USD per troy ounce, monthly average (World Bank Pink Sheet)
+             * @example 57
+             */
+            usdOz: number;
+            /**
+             * @description Average of NBP table A USD mid rates in the month
+             * @example 3.6512
+             */
+            usdPlnRate: number;
+            /**
+             * @description PLN per troy ounce
+             * @example 208.12
+             */
+            plnOz: number;
+            /**
+             * @description PLN per 1 g
+             * @example 6.69
+             */
+            plnG: number;
+            /**
+             * @description Troy ounces of silver per troy ounce of gold (finwire_gold_silver_ratio)
+             * @example 72.02
+             */
+            goldSilverRatio: number | null;
+        };
+        SilverChangeDto: {
+            /**
+             * @description 1m | 1y | 3y | 5y | 10y
+             * @example 1y
+             */
+            period: string;
+            /** @example 12 */
+            months: number;
+            /** @example 2025-10 */
+            fromPeriod: string;
+            /** @example 150.4 */
+            fromPlnOz: number;
+            /** @example 38.4 */
+            changePct: number;
+            /** @example 40.1 */
+            fromUsdOz: number;
+            /** @example 42.1 */
+            changeUsdPct: number;
+        };
+        SilverPeriodValueDto: {
+            /** @example 2026-08 */
+            period: string;
+            /** @example sierpień 2026 */
+            periodLabel: string;
+            /** @example 240.5 */
+            value: number;
+        };
+        SilverIndexRefDto: {
+            /** @example finwire_gold_silver_ratio */
+            id: string;
+            /** @example Wskaźnik złoto do srebra finwire */
+            name: string;
+        };
+        GoldSilverRatioDto: {
+            index: components["schemas"]["SilverIndexRefDto"];
+            /** @example 2026-10 */
+            period: string;
+            /** @example październik 2026 */
+            periodLabel: string;
+            /**
+             * @description Troy ounces of silver per troy ounce of gold, same-month averages
+             * @example 72.02
+             */
+            value: number;
+            /**
+             * @description Average over the months since `from`
+             * @example 66.3
+             */
+            avg: number;
+            min: components["schemas"]["SilverPeriodValueDto"];
+            max: components["schemas"]["SilverPeriodValueDto"];
+            /**
+             * @description Share of months since `from` with a lower ratio, %
+             * @example 61.5
+             */
+            shareOfMonthsBelowPct: number;
+            /** @example 298 */
+            months: number;
+            /**
+             * @description First month with a PLN price (NBP rate)
+             * @example 2002-01
+             */
+            from: string;
+        };
+        SilverDataDto: {
+            unit: string;
+            /**
+             * @description Latest month with data
+             * @example 2026-10
+             */
+            asOf: string | null;
+            /**
+             * @description Release date of the World Bank Pink Sheet file
+             * @example 2026-11-03
+             */
+            sourceUpdatedOn: string | null;
+            latest: components["schemas"]["SilverPointDto"] | null;
+            previous: components["schemas"]["SilverPointDto"] | null;
+            changes: components["schemas"]["SilverChangeDto"][];
+            /** @description Highest monthly average in PLN per troy ounce since plnFrom */
+            allTimeHighPln: components["schemas"]["SilverPeriodValueDto"] | null;
+            /** @description Highest monthly average in USD per troy ounce since usdFrom */
+            allTimeHighUsd: components["schemas"]["SilverPeriodValueDto"] | null;
+            /**
+             * @description Average PLN per troy ounce over the last 12 months with data
+             * @example 180.4
+             */
+            avg12mPlnOz: number | null;
+            goldSilverRatio: components["schemas"]["GoldSilverRatioDto"] | null;
+            /** @example 2002-01 */
+            plnFrom: string | null;
+            /** @example 1960-01 */
+            usdFrom: string | null;
+        };
+        SilverResponseDto: {
+            data: components["schemas"]["SilverDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        SilverHistoryPointDto: {
+            /** @example 2026-10 */
+            period: string;
+            /** @example 57 */
+            usdOz: number;
+            /** @example 208.12 */
+            plnOz: number;
+            /** @example 6.69 */
+            plnG: number;
+            /** @example 72.02 */
+            goldSilverRatio: number | null;
+        };
+        SilverHistoryDataDto: {
+            unit: string;
+            /**
+             * @description 1y | 5y | 10y | max (months back from the latest month)
+             * @example 5y
+             */
+            range: string;
+            /** @example 2021-11 */
+            from: string | null;
+            /** @example 2026-10 */
+            to: string | null;
+            /** @example 2026-10 */
+            asOf: string | null;
+            /** @example 60 */
+            count: number;
+            points: components["schemas"]["SilverHistoryPointDto"][];
+        };
+        SilverHistoryResponseDto: {
+            data: components["schemas"]["SilverHistoryDataDto"];
             meta: components["schemas"]["ResponseMetaDto"];
         };
         GoldFinenessQuoteDto: {
@@ -15263,6 +15462,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoldHistoryResponseDto"];
+                };
+            };
+        };
+    };
+    MacroController_silver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SilverResponseDto"];
+                };
+            };
+        };
+    };
+    MacroController_silverHistory: {
+        parameters: {
+            query?: {
+                /** @description Default 5y */
+                range?: "1y" | "5y" | "10y" | "max";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SilverHistoryResponseDto"];
                 };
             };
         };

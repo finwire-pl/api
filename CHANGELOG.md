@@ -5,6 +5,12 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
 ## 2026-11-29
 
+### Added
+
+- `GET /v1/series/silver` and `GET /v1/series/silver/history?range=1y|5y|10y|max` - dataset `silver`: monthly average silver price in USD per troy ounce (World Bank Commodity Price Data, The Pink Sheet, CC BY 4.0), in PLN per ounce and per 1 g at the monthly average of NBP table A USD mid rates; 1m/1y/3y/5y/10y changes in PLN and USD, all-time highs in PLN and USD, 12-month average and the finwire index `finwire_gold_silver_ratio` (troy ounces of silver per troy ounce of gold, same-month averages).
+- Client: `silver()` and `silverHistory()`.
+- MCP server 1.56.0: `get_currency_rates` with `code` `XAG` (or `SILVER`) returns the silver price and the gold/silver ratio.
+
 ### Changed
 
 - `GET /v1/fuel-forecast` (method version 2): every horizon 1-12 is now returned; a horizon below the accuracy gate is no longer hidden but flagged. New fields per horizon: `passedGate`, `accuracy` (`ok`, `below_naive`, `uncalibrated`, `insufficient`), `accuracyNote`, `errorVsPriceUnchanged` (backtest error divided by the "price unchanged" error) and `changeBreakdownPln.season` (calendar-month effect). New per fuel: `flaggedHorizons`. `hiddenHorizons` is kept and is always empty. `brentPath` is `steo_spliced` (EIA Short-Term Energy Outlook path scaled to the current spot); the USD/PLN rate is the NBP rate of the forecast day (no Finwire FXcast). Gate: error at most 1.05 x "price unchanged" and 80% range coverage 70-90%.
