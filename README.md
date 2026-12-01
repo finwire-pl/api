@@ -59,7 +59,7 @@ Each dataset name links to its documentation page with fields, source and citati
 | [CPI inflation](https://public-api.finwire.pl/datasets/cpi) (YoY, MoM) | `/v1/series/cpi` | [GUS](https://stat.gov.pl) | monthly | since 1982 |
 | [NBP exchange rates](https://public-api.finwire.pl/datasets/fx) (table A mid, table C bid/ask) | `/v1/series/fx/{code}` | [NBP](https://nbp.pl/statystyka-i-sprawozdawczosc/kursy) | daily (business days) | up to 10 years |
 | [Most expensive currencies against PLN](https://public-api.finwire.pl/datasets/fx-ranking) (NBP tables A and B of the same day, place 52 weeks earlier) | `/v1/series/fx-ranking` | [NBP](https://nbp.pl/statystyka-i-sprawozdawczosc/kursy/tabela-b/) | weekly (table B) | current and 52 weeks earlier |
-| [10-year government bond yields](https://public-api.finwire.pl/datasets/bond-yields): PL, DE, euro area, EU + spreads | `/v1/series/bond-yields/{geo}` | [Eurostat irt_lt_mcby_m](https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table) | monthly | since 2001 |
+| [10-year government bond yields](https://public-api.finwire.pl/datasets/bond-yields): PL, DE, euro area, EU + spreads, `finwire_pl_de_yield_spread` | `/v1/series/bond-yields/{geo}` | [Eurostat irt_lt_mcby_m](https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table) | monthly | since 2001 |
 | [Retail government bonds](https://public-api.finwire.pl/datasets/bonds) (OTS, ROR, DOR, TOS, COI, EDO, ROS, ROD) | `/v1/bonds` | [Ministry of Finance](https://www.obligacjeskarbowe.pl) | monthly issues | current issues |
 | [Flat transaction prices per m²](https://public-api.finwire.pl/datasets/transaction-prices) (median, quartiles, primary/secondary) - 17 cities and their districts | `/v1/housing/transactions/{city}` | Real Estate Price Register (RCN, [GUGiK](https://www.geoportal.gov.pl) + city registers) | quarterly, ingested daily | last 12 quarters per city |
 | [Flat prices in municipalities](https://public-api.finwire.pl/datasets/municipality-flat-prices) (deeds, median and quartiles per m² from 30 deeds, primary/secondary, deeds per 1000 residents) - every gmina with deeds | `/v1/housing/municipalities/{teryt}` | Real Estate Price Register (RCN, [GUGiK](https://www.geoportal.gov.pl) + city registers), population GUS | quarterly, ingested daily | quarters since 2010 |
@@ -375,7 +375,7 @@ Every response uses the same envelope. Values below are illustrative - call the 
 | `GET /v1/series/fx` | Current NBP FX table |
 | `GET /v1/series/fx/{code}?days=365` | FX history, e.g. `EUR`, `USD`, `CHF`, `GBP`; table B currencies weekly, e.g. `RUB`, `AED` |
 | `GET /v1/series/fx-ranking?limit=20` | Most expensive currencies against PLN, NBP tables A and B, place 52 weeks earlier. `limit`: 1-200 |
-| `GET /v1/series/bond-yields` | Latest 10-year yields for `PL`, `DE`, `EA`, `EU27_2020`, PL-DE and PL-EA spreads in bps |
+| `GET /v1/series/bond-yields` | Latest 10-year yields for `PL`, `DE`, `EA`, `EU27_2020`, PL-DE and PL-EA spreads in bps, `spreadIndex` (`finwire_pl_de_yield_spread` in pp with a year earlier, average, lowest and highest month) |
 | `GET /v1/series/bond-yields/{geo}?since=2015-01` | Monthly history for one `geo` |
 | `GET /v1/series/unemployment` | Registered unemployment rate: Poland and 16 provinces, latest month, YoY change in pp |
 | `GET /v1/series/unemployment/counties?limit=10` | Counties (powiaty) with the lowest and highest rate, `limit` 1-50 |
@@ -625,6 +625,7 @@ Every index computed by finwire.pl has one stable id, the same in this API, in M
 | `finwire_eu_power_price_gap` | [finwire Poland-EU Power Price Gap](https://finwire.pl/ceny-pradu-w-europie) | market | half-yearly | - |
 | `finwire_eu_fuel_price_gap` | [finwire Poland-EU Fuel Price Gap](https://finwire.pl/ceny-paliw-w-europie) | market | weekly | `eu-fuel-prices` |
 | `finwire_gold_silver_ratio` | [finwire Gold to Silver Ratio](https://finwire.pl/srebro) | market | monthly | `silver` |
+| `finwire_pl_de_yield_spread` | [finwire Poland-Germany Borrowing Cost Gap](https://finwire.pl/rentownosci-obligacji#roznica-polska-niemcy) | market | monthly | `bond-yields` |
 | `finwire_prosumer_gap` | [finwire Prosumer Gap](https://finwire.pl/rcem) | market | monthly | `prosumer-prices` |
 | `finwire_brent_pln` | [finwire Brent Oil in PLN](https://finwire.pl/cena-ropy) | market | daily | `oil-prices` |
 | `finwire_crude_share_pb95` | [finwire Crude Oil in the Petrol Price](https://finwire.pl/cena-ropy#metoda) | market | weekly | `oil-prices` |

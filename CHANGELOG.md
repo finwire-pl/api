@@ -14,6 +14,11 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 - `GET /v1/inheritance-confirmation` - dataset `inheritance-confirmation`: confirming an inheritance in Poland by a court decision (stwierdzenie nabycia spadku) or a notarial certificate of inheritance (akt poświadczenia dziedziczenia) for a given family (`heirs`, `will`, `willOpened`, `allAgree`, `unknownHeirs`, `separateConsents`, `property`, `copies`, `pagesPerCopy`, `deathDate`): cost items of both routes with legal basis (Court Costs in Civil Cases Act art. 42, 49, 77, 95; Inheritance Register fee; maximum notary fees § 10a, § 12, § 15c with VAT), totals, cheaper route, availability of the notary route (Notary Act art. 95a, 95c, 95e), visits, time, documents, the earliest date (Civil Code art. 1026) and Ministry of Justice statistics (notarial certificates per year since 2013, average duration of non-contentious cases in district courts; dane.gov.pl, CC0 1.0).
 - MCP server 1.57.0: new tools `get_prosumer_prices`, `calc_estonian_cit`, `calc_debt_limitation` and `calc_inheritance_confirmation`.
 
+### Changed
+
+- `GET /v1/series/bond-yields`: new block `spreadIndex` with the finwire index `finwire_pl_de_yield_spread` (Polish minus German 10-year yield in percentage points for the latest common month, Eurostat irt_lt_mcby_m): Polish, German and euro-area yields, previous month, a year earlier, average, lowest and highest month and the share of months with a lower gap since the start of the series. The index is also in `/v1/finwire-index`.
+- MCP server 1.58.0: `get_europe_data` with `topic` `bond-yields` returns `finwire_pl_de_yield_spread`.
+
 ## 2026-11-29
 
 ### Added

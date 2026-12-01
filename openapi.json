@@ -373,7 +373,7 @@
             }
           }
         },
-        "summary": "Long-term (10-year) government bond yields: Poland vs Germany, euro area, EU + spreads",
+        "summary": "Long-term (10-year) government bond yields: Poland vs Germany, euro area, EU + spreads and finwire_pl_de_yield_spread",
         "tags": [
           "Time series"
         ]
@@ -9434,6 +9434,141 @@
           "meta"
         ]
       },
+      "BondSpreadMarkDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "example": "2007-06"
+          },
+          "value": {
+            "type": "number",
+            "example": 0.96,
+            "description": "Poland minus Germany, percentage points"
+          }
+        },
+        "required": [
+          "period",
+          "value"
+        ]
+      },
+      "BondSpreadYearAgoDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "example": "2025-10"
+          },
+          "valuePp": {
+            "type": "number",
+            "example": 2.79
+          },
+          "polandPct": {
+            "type": "number",
+            "example": 5.41
+          },
+          "germanyPct": {
+            "type": "number",
+            "example": 2.62
+          }
+        },
+        "required": [
+          "period",
+          "valuePp",
+          "polandPct",
+          "germanyPct"
+        ]
+      },
+      "BondSpreadIndexDto": {
+        "type": "object",
+        "properties": {
+          "seriesId": {
+            "type": "string",
+            "example": "finwire_pl_de_yield_spread"
+          },
+          "period": {
+            "type": "string",
+            "example": "2026-10",
+            "description": "Latest month with both Polish and German yields"
+          },
+          "valuePp": {
+            "type": "number",
+            "example": 2.9,
+            "description": "finwire Poland-Germany Borrowing Cost Gap: Polish 10-year yield minus German, percentage points"
+          },
+          "polandPct": {
+            "type": "number",
+            "example": 6.32
+          },
+          "germanyPct": {
+            "type": "number",
+            "example": 3.416
+          },
+          "euroAreaPct": {
+            "type": "number",
+            "nullable": true,
+            "example": 3.12
+          },
+          "previous": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BondSpreadMarkDto"
+              }
+            ]
+          },
+          "yearAgo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BondSpreadYearAgoDto"
+              }
+            ]
+          },
+          "averagePp": {
+            "type": "number",
+            "example": 2.78,
+            "description": "Average since `from`, pp"
+          },
+          "min": {
+            "$ref": "#/components/schemas/BondSpreadMarkDto"
+          },
+          "max": {
+            "$ref": "#/components/schemas/BondSpreadMarkDto"
+          },
+          "shareBelowPct": {
+            "type": "number",
+            "example": 60.6,
+            "description": "Share of months since `from` with a lower gap, %"
+          },
+          "from": {
+            "type": "string",
+            "example": "2001-01"
+          },
+          "months": {
+            "type": "number",
+            "example": 310
+          }
+        },
+        "required": [
+          "seriesId",
+          "period",
+          "valuePp",
+          "polandPct",
+          "germanyPct",
+          "euroAreaPct",
+          "previous",
+          "yearAgo",
+          "averagePp",
+          "min",
+          "max",
+          "shareBelowPct",
+          "from",
+          "months"
+        ]
+      },
       "BondYieldEntryDto": {
         "type": "object",
         "properties": {
@@ -9519,6 +9654,15 @@
             "nullable": true,
             "example": "2026-09"
           },
+          "spreadIndex": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BondSpreadIndexDto"
+              }
+            ]
+          },
           "entries": {
             "type": "array",
             "items": {
@@ -9534,6 +9678,7 @@
           "spreadPlDeBps",
           "spreadPlEaBps",
           "spreadPeriod",
+          "spreadIndex",
           "entries"
         ]
       },

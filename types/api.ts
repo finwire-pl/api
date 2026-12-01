@@ -181,7 +181,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Long-term (10-year) government bond yields: Poland vs Germany, euro area, EU + spreads */
+        /** Long-term (10-year) government bond yields: Poland vs Germany, euro area, EU + spreads and finwire_pl_de_yield_spread */
         get: operations["SeriesController_bondYields"];
         put?: never;
         post?: never;
@@ -4066,6 +4066,63 @@ export interface components {
             data: components["schemas"]["HousingDetailDataDto"];
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        BondSpreadMarkDto: {
+            /** @example 2007-06 */
+            period: string;
+            /**
+             * @description Poland minus Germany, percentage points
+             * @example 0.96
+             */
+            value: number;
+        };
+        BondSpreadYearAgoDto: {
+            /** @example 2025-10 */
+            period: string;
+            /** @example 2.79 */
+            valuePp: number;
+            /** @example 5.41 */
+            polandPct: number;
+            /** @example 2.62 */
+            germanyPct: number;
+        };
+        BondSpreadIndexDto: {
+            /** @example finwire_pl_de_yield_spread */
+            seriesId: string;
+            /**
+             * @description Latest month with both Polish and German yields
+             * @example 2026-10
+             */
+            period: string;
+            /**
+             * @description finwire Poland-Germany Borrowing Cost Gap: Polish 10-year yield minus German, percentage points
+             * @example 2.9
+             */
+            valuePp: number;
+            /** @example 6.32 */
+            polandPct: number;
+            /** @example 3.416 */
+            germanyPct: number;
+            /** @example 3.12 */
+            euroAreaPct: number | null;
+            previous: components["schemas"]["BondSpreadMarkDto"] | null;
+            yearAgo: components["schemas"]["BondSpreadYearAgoDto"] | null;
+            /**
+             * @description Average since `from`, pp
+             * @example 2.78
+             */
+            averagePp: number;
+            min: components["schemas"]["BondSpreadMarkDto"];
+            max: components["schemas"]["BondSpreadMarkDto"];
+            /**
+             * @description Share of months since `from` with a lower gap, %
+             * @example 60.6
+             */
+            shareBelowPct: number;
+            /** @example 2001-01 */
+            from: string;
+            /** @example 310 */
+            months: number;
+        };
         BondYieldEntryDto: {
             /**
              * @description Eurostat geo code: PL, DE, EA (euro area), EU27_2020
@@ -4109,6 +4166,7 @@ export interface components {
             spreadPlEaBps: number | null;
             /** @example 2026-09 */
             spreadPeriod: string | null;
+            spreadIndex: components["schemas"]["BondSpreadIndexDto"] | null;
             entries: components["schemas"]["BondYieldEntryDto"][];
         };
         BondYieldsLatestResponseDto: {
