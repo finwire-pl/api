@@ -1145,11 +1145,12 @@
             "name": "group",
             "required": false,
             "in": "query",
-            "description": "all (default), young (young people and children), fx (foreign currency accounts, KNF)",
+            "description": "all (default), young (young people and children), kids (children and teenagers only), fx (foreign currency accounts, KNF)",
             "schema": {
               "enum": [
                 "all",
                 "young",
+                "kids",
                 "fx"
               ],
               "type": "string"
@@ -1168,7 +1169,7 @@
             }
           }
         },
-        "summary": "Personal account cost aggregates by group: all accounts, young people and children, foreign currency accounts (no offers)",
+        "summary": "Personal account cost aggregates by group: all accounts, young people and children, children only, foreign currency accounts (no offers)",
         "tags": [
           "Market aggregates"
         ]
@@ -7098,6 +7099,38 @@
           }
         },
         "summary": "finwire exchange rate forecast against PLN for 12 currencies from the latest NBP table A: point, forward rate from the central bank rate difference, 50% and 80% ranges for the next table, 1 week, 1, 3, 6 and 12 months (only horizons that passed the backtest accuracy gate), 10-year backtest accuracy and accuracy of resolved forecasts frozen on the day they were made (finwire_fxcast_eur_3m, finwire_fxcast_usd_3m, finwire_fxcast_gbp_3m, finwire_fxcast_chf_3m, finwire_fxcast_nok_3m). A model range, not investment advice.",
+        "tags": [
+          "FX"
+        ]
+      }
+    },
+    "/v1/currencies/exchange-offices": {
+      "get": {
+        "operationId": "ExchangeOfficesController_get",
+        "parameters": [
+          {
+            "name": "currency",
+            "required": false,
+            "in": "query",
+            "description": "Currency code, e.g. EUR, USD, GBP, CHF; default all currencies quoted by the offices and in NBP table A",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeOfficesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cost of currency exchange in online exchange offices (Walutomat, InternetowyKantor.pl) against the NBP table A mid rate (no raw office rates): round-trip spread with commission, PLN cost of buying and PLN received for selling 1000 units, difference against the NBP mid rate, time of reading",
         "tags": [
           "FX"
         ]
@@ -13489,6 +13522,7 @@
             "enum": [
               "all",
               "young",
+              "kids",
               "fx"
             ]
           },
@@ -36917,6 +36951,22 @@
           "data": {
             "type": "object",
             "description": "Projection of the dataset currency-forecast (see /v1/datasets/currency-forecast)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ExchangeOfficesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset exchange-offices (see /v1/datasets/exchange-offices)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"

@@ -640,7 +640,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Personal account cost aggregates by group: all accounts, young people and children, foreign currency accounts (no offers) */
+        /** Personal account cost aggregates by group: all accounts, young people and children, children only, foreign currency accounts (no offers) */
         get: operations["MarketController_accountCosts"];
         put?: never;
         post?: never;
@@ -3353,6 +3353,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/currencies/exchange-offices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cost of currency exchange in online exchange offices (Walutomat, InternetowyKantor.pl) against the NBP table A mid rate (no raw office rates): round-trip spread with commission, PLN cost of buying and PLN received for selling 1000 units, difference against the NBP mid rate, time of reading */
+        get: operations["ExchangeOfficesController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/fuel-forecast": {
         parameters: {
             query?: never;
@@ -5647,7 +5664,7 @@ export interface components {
         };
         AccountCostsDataDto: {
             /** @enum {string} */
-            group: "all" | "young" | "fx";
+            group: "all" | "young" | "kids" | "fx";
             /** @example 55 */
             accounts: number;
             /** @example 16 */
@@ -14177,6 +14194,11 @@ export interface components {
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        ExchangeOfficesResponseDto: {
+            /** @description Projection of the dataset exchange-offices (see /v1/datasets/exchange-offices) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         FuelForecastResponseDto: {
             /** @description Projection of the dataset fuel-forecast (see /v1/datasets/fuel-forecast) */
             data: Record<string, never>;
@@ -15157,8 +15179,8 @@ export interface operations {
     MarketController_accountCosts: {
         parameters: {
             query?: {
-                /** @description all (default), young (young people and children), fx (foreign currency accounts, KNF) */
-                group?: "all" | "young" | "fx";
+                /** @description all (default), young (young people and children), kids (children and teenagers only), fx (foreign currency accounts, KNF) */
+                group?: "all" | "young" | "kids" | "fx";
             };
             header?: never;
             path?: never;
@@ -18716,6 +18738,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrencyForecastResponseDto"];
+                };
+            };
+        };
+    };
+    ExchangeOfficesController_get: {
+        parameters: {
+            query?: {
+                /** @description Currency code, e.g. EUR, USD, GBP, CHF; default all currencies quoted by the offices and in NBP table A */
+                currency?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeOfficesResponseDto"];
                 };
             };
         };
