@@ -3,6 +3,17 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-01
+
+### Added
+
+- `GET /v1/energy/prosumer?months=1-120` - dataset `prosumer-prices`: monthly market price of electricity RCEm published by PSE (value of energy fed into the grid under net billing, PLN/MWh excl. VAT, after corrections) with publication date and history, simple monthly average of RCE, 12-month averages (plain and weighted by PV output), the latest RCE day by hour with the cheapest and the most expensive 3 hours, and the finwire index `finwire_prosumer_gap` (RCEm as % of the average household price of 1 kWh in the G-11 tariff, Statistics Poland).
+- Client: `prosumerPrices()`.
+- `GET /v1/business-poland/estonian-cit?profit=` - dataset `estonian-cit`: monthly net to the owner from a monthly profit under Estonian CIT (ryczałt od dochodów spółek, CIT Act chapter 6b, flat tax on the distributed profit with the dividend PIT credit of PIT Act art. 30a(19)), standard CIT with the dividend tax and a sole proprietorship (JDG: flat tax, lump-sum tax, tax scale), with the ZUS and health contribution of a sole shareholder; optional `costs`, `small`, `sole`, `lumpSumRate`, `employees` (staff hired only for the employment condition, at the employer cost of the minimum wage), `year`. Returns `options`, `best`, `bestJdg`, `rates` (including `estonianPerDividend` and `classicPerProfit`) and `breakEven` (monthly profit from which Estonian CIT wins vs the JDG flat tax, the best JDG form and standard CIT; `null` when not up to `scanMax`).
+- `GET /v1/debt-limitation` - dataset `debt-limitation`: limitation date of a debt (claim) in Poland under the Civil Code art. 117-125 and 554 (`kind` general, periodic, business, sale, judgment, judgmentPeriodic; `due`; `consumer`; `creditorConsumer`), with the end-of-year rule, 2018 transitional rules, interruption by acknowledgment, lawsuit and enforcement and suspension by mediation (`acknowledged`, `lawsuitFiled`, `lawsuitFinal`, `enforcementFrom`, `enforcementTo`, `mediationFrom`, `mediationTo`), days left, effect of each event and a timeline; optional deadline for a statement of opposition (sprzeciw) or objections (zarzuty) against a payment order (`order`, `servedOn`, `servedPlace`).
+- `GET /v1/inheritance-confirmation` - dataset `inheritance-confirmation`: confirming an inheritance in Poland by a court decision (stwierdzenie nabycia spadku) or a notarial certificate of inheritance (akt poświadczenia dziedziczenia) for a given family (`heirs`, `will`, `willOpened`, `allAgree`, `unknownHeirs`, `separateConsents`, `property`, `copies`, `pagesPerCopy`, `deathDate`): cost items of both routes with legal basis (Court Costs in Civil Cases Act art. 42, 49, 77, 95; Inheritance Register fee; maximum notary fees § 10a, § 12, § 15c with VAT), totals, cheaper route, availability of the notary route (Notary Act art. 95a, 95c, 95e), visits, time, documents, the earliest date (Civil Code art. 1026) and Ministry of Justice statistics (notarial certificates per year since 2013, average duration of non-contentious cases in district courts; dane.gov.pl, CC0 1.0).
+- MCP server 1.57.0: new tools `get_prosumer_prices`, `calc_estonian_cit`, `calc_debt_limitation` and `calc_inheritance_confirmation`.
+
 ## 2026-11-29
 
 ### Added

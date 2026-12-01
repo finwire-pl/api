@@ -1823,6 +1823,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/energy/prosumer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prosumer prices in Poland: monthly market price RCEm published by PSE (value of energy fed into the grid under net billing, PLN/MWh excl. VAT, after corrections) with history, simple monthly average of RCE, 12-month averages (plain and weighted by PV output), the finwire index finwire_prosumer_gap (RCEm as % of the average household price of 1 kWh in the G-11 tariff, Statistics Poland) and the latest RCE day by hour */
+        get: operations["MacroController_prosumer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/household-inflation": {
         parameters: {
             query?: never;
@@ -2877,6 +2894,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business-poland/estonian-cit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estonian CIT (ryczałt od dochodów spółek, CIT Act chapter 6b) vs standard CIT with dividend tax vs sole proprietorship (JDG: flat tax, lump-sum, tax scale): monthly net to the owner from a monthly profit, the flat tax with the dividend PIT credit (PIT Act art. 30a(19)), the cost of staff hired only to meet the employment condition, and the profit from which Estonian CIT leaves the owner more */
+        get: operations["BusinessPolandController_estonianCit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business-poland/zus-schemes": {
         parameters: {
             query?: never;
@@ -3515,6 +3549,40 @@ export interface paths {
         };
         /** Cost of a divorce with the division of joint property or of a consumer bankruptcy in Poland for one party, without a lawyer and with a lawyer at the statutory minimum rates: court fees (Court Costs in Civil Cases Act art. 26, 38, 76a, 79), lawyer minimum rates (Minister of Justice regulations on fees of advocates and legal advisers § 2, § 4, § 8), stamp duty on the power of attorney and, for bankruptcy, the trustee fee range (Bankruptcy Law art. 491^9). */
         get: operations["CourtCaseCostsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debt-limitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Limitation date of a debt (claim) in Poland under the Civil Code art. 117-125 and 554: period by type of claim, end on the last day of the calendar year, transitional rules of 2018, interruption by acknowledgment, lawsuit and enforcement, suspension by mediation, effect against a consumer; plus the last day to file a statement of opposition (sprzeciw) or objections (zarzuty) against a payment order (Code of Civil Procedure art. 480^2, Civil Code art. 115). */
+        get: operations["DebtLimitationController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inheritance-confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Confirming who inherits in Poland: court decision (stwierdzenie nabycia spadku) vs notarial certificate of inheritance (akt poświadczenia dziedziczenia). Cost of both routes with each item and legal basis (court fees, Inheritance Register fee, maximum notary fees with VAT and copies, land register), whether the notary route is available (agreement of all, special will, unknown heirs), visits, time, documents, the waiting period of Civil Code art. 1026, and Ministry of Justice statistics: notarial certificates per year and the average duration of non-contentious cases in district courts. */
+        get: operations["InheritanceConfirmationController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10426,6 +10494,184 @@ export interface components {
             data: components["schemas"]["ApplianceCostsDataDto"];
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        ProsumerMonthDto: {
+            /**
+             * @description Month YYYY-MM
+             * @example 2026-10
+             */
+            period: string;
+            /**
+             * @description RCEm in force (after PSE corrections), PLN/MWh excl. VAT
+             * @example 345.68
+             */
+            rcemPlnMwh: number;
+            /**
+             * @description RCEm in PLN per kWh
+             * @example 0.3457
+             */
+            rcemPlnKwh: number;
+            /**
+             * @description PSE corrected the first published price
+             * @example false
+             */
+            corrected: boolean;
+            /**
+             * @description First PSE publication date
+             * @example 2026-11-11
+             */
+            publishedOn: string | null;
+            /**
+             * @description Simple average of daily RCE in the month, PLN/MWh
+             * @example 401.2
+             */
+            rceAvgPlnMwh: number | null;
+            /**
+             * @description finwire_prosumer_gap: RCEm as % of the household price of 1 kWh (GUS, G-11)
+             * @example 30.06
+             */
+            prosumerGapPct: number | null;
+            /**
+             * @description Average household price of 1 kWh, G-11 (GUS), PLN
+             * @example 1.15
+             */
+            retailPlnKwh: number | null;
+            /**
+             * @description Year of the GUS price
+             * @example 2025
+             */
+            retailYear: number | null;
+            /**
+             * @description false = GUS has not published the month year yet; the latest earlier year is used
+             * @example false
+             */
+            retailSameYear: boolean | null;
+        };
+        ProsumerPeriodValueDto: {
+            /** @example 2026-01 */
+            period: string;
+            /** @example 551.96 */
+            value: number;
+        };
+        ProsumerRcemStatsDto: {
+            /**
+             * @description Average of the last 12 months, PLN/MWh
+             * @example 312.9
+             */
+            avg12PlnMwh: number | null;
+            /**
+             * @description Last 12 months weighted by monthly PV output (PVGIS), PLN/MWh
+             * @example 268.4
+             */
+            pvWeighted12PlnMwh: number | null;
+            /** @example 2025-11 */
+            windowFrom: string | null;
+            /** @example 2026-10 */
+            windowTo: string | null;
+            min: components["schemas"]["ProsumerPeriodValueDto"];
+            max: components["schemas"]["ProsumerPeriodValueDto"];
+            yearAgo: components["schemas"]["ProsumerPeriodValueDto"] | null;
+            /**
+             * @description First month in the PSE table
+             * @example 2022-06
+             */
+            from: string;
+        };
+        ProsumerIndexRefDto: {
+            /** @example finwire_prosumer_gap */
+            id: string;
+            /** @example Luka prosumenta finwire */
+            name: string;
+        };
+        ProsumerGapDto: {
+            index: components["schemas"]["ProsumerIndexRefDto"];
+            /** @example 2026-10 */
+            period: string;
+            /**
+             * @description RCEm as % of the household price of 1 kWh
+             * @example 30.06
+             */
+            valuePct: number;
+            yearAgo: components["schemas"]["ProsumerPeriodValueDto"] | null;
+            /** @example 27.3 */
+            avg12Pct: number | null;
+            min: components["schemas"]["ProsumerPeriodValueDto"];
+            max: components["schemas"]["ProsumerPeriodValueDto"];
+            /**
+             * @description Share of months since `from` with a lower value, %
+             * @example 66.7
+             */
+            shareOfMonthsBelowPct: number;
+            /** @example 52 */
+            months: number;
+            /** @example 2022-06 */
+            from: string;
+        };
+        ProsumerRetailDto: {
+            /** @example 2025 */
+            year: number;
+            /** @example 1.15 */
+            pricePlnKwh: number;
+            source: string | null;
+            sourceUrl: string | null;
+        };
+        ProsumerRceWindowDto: {
+            /** @example 10:00 */
+            start: string;
+            /** @example 13:00 */
+            end: string;
+            /** @example 52.3 */
+            avgPlnMwh: number;
+        };
+        ProsumerRceHourDto: {
+            /**
+             * @description Polish time
+             * @example 12:00
+             */
+            start: string;
+            /** @example 48.1 */
+            pricePlnMwh: number;
+        };
+        ProsumerRceDayDto: {
+            /** @example 2026-11-30 */
+            date: string;
+            /** @example 420.5 */
+            avgPlnMwh: number;
+            /** @example 5 */
+            minPlnMwh: number;
+            /** @example 530 */
+            maxPlnMwh: number;
+            cheapest3h: components["schemas"]["ProsumerRceWindowDto"];
+            priciest3h: components["schemas"]["ProsumerRceWindowDto"];
+            /**
+             * @description Share of 15-minute periods with a price <= 0
+             * @example 0
+             */
+            nonPositiveShare: number;
+            hours: components["schemas"]["ProsumerRceHourDto"][];
+        };
+        ProsumerDataDto: {
+            unit: string;
+            /**
+             * @description Latest RCEm month
+             * @example 2026-10
+             */
+            asOf: string | null;
+            latest: components["schemas"]["ProsumerMonthDto"] | null;
+            rcem: components["schemas"]["ProsumerRcemStatsDto"] | null;
+            prosumerGap: components["schemas"]["ProsumerGapDto"] | null;
+            retail: components["schemas"]["ProsumerRetailDto"] | null;
+            rceDay: components["schemas"]["ProsumerRceDayDto"] | null;
+            /** @description Last N months ascending (parameter months) */
+            history: components["schemas"]["ProsumerMonthDto"][];
+            /** @example 1 */
+            methodVersion: number | null;
+            source: string | null;
+            sourceUrl: string | null;
+        };
+        ProsumerResponseDto: {
+            data: components["schemas"]["ProsumerDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         HouseholdInflationSeriesDto: {
             /** @example retirees_pensioners */
             key: string | null;
@@ -14047,6 +14293,16 @@ export interface components {
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        DebtLimitationResponseDto: {
+            /** @description Projection of the dataset debt-limitation (see /v1/datasets/debt-limitation) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        InheritanceConfirmationResponseDto: {
+            /** @description Projection of the dataset inheritance-confirmation (see /v1/datasets/inheritance-confirmation) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         ForeignIncomePitResponseDto: {
             /** @description Projection of the dataset foreign-income-pit (see /v1/datasets/foreign-income-pit) */
             data: Record<string, never>;
@@ -16318,6 +16574,28 @@ export interface operations {
             };
         };
     };
+    MacroController_prosumer: {
+        parameters: {
+            query?: {
+                /** @description Months of history, 1-120, default 36 */
+                months?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProsumerResponseDto"];
+                };
+            };
+        };
+    };
     MacroController_householdInflation: {
         parameters: {
             query?: {
@@ -17710,6 +17988,38 @@ export interface operations {
             };
         };
     };
+    BusinessPolandController_estonianCit: {
+        parameters: {
+            query: {
+                /** @description Monthly profit before tax (revenue minus costs), PLN */
+                profit: string;
+                /** @description Monthly costs, PLN; the JDG lump-sum tax is charged on revenue = profit + costs. Default 0 */
+                costs?: string;
+                /** @description Small taxpayer or first year of business (lower CIT and flat tax rate), true/false; default true */
+                small?: string;
+                /** @description Company with one shareholder (full ZUS and health contribution of the shareholder), true/false; default true */
+                sole?: string;
+                /** @description JDG lump-sum rate for the activity, percent 2-17; default 12 */
+                lumpSumRate?: string;
+                /** @description Full-time staff hired only to meet the Estonian CIT employment condition (0-3), costed at the minimum wage; default 0 */
+                employees?: string;
+                /** @description Tax year, default current */
+                year?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     BusinessPolandController_zusSchemes: {
         parameters: {
             query?: {
@@ -18683,6 +18993,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CourtCaseCostsResponseDto"];
+                };
+            };
+        };
+    };
+    DebtLimitationController_get: {
+        parameters: {
+            query?: {
+                /** @description pl, eu (other EU state) or outside (outside the EU); default pl */
+                servedPlace?: unknown;
+                /** @description Day the payment order was served, YYYY-MM-DD */
+                servedOn?: unknown;
+                /** @description Payment order: upominawczy (sprzeciw), nakazowy (zarzuty) or epu (e-court, sprzeciw) */
+                order?: unknown;
+                /** @description End of mediation or conciliation; omit while it is pending */
+                mediationTo?: unknown;
+                /** @description Start of mediation or conciliation (zawezwanie do próby ugodowej) */
+                mediationFrom?: unknown;
+                /** @description Day the enforcement ended or was discontinued; omit while it is pending */
+                enforcementTo?: unknown;
+                /** @description Day the enforcement application was filed with a bailiff */
+                enforcementFrom?: unknown;
+                /** @description Day the judgment or payment order became final; omit while the case is pending */
+                lawsuitFinal?: unknown;
+                /** @description Day the lawsuit or payment order application was filed */
+                lawsuitFiled?: unknown;
+                /** @description Day the debtor acknowledged the debt */
+                acknowledged?: unknown;
+                /** @description The creditor is a consumer (transitional rule for claims due before 2018-07-09), true or false; default false */
+                creditorConsumer?: unknown;
+                /** @description The debtor is a consumer, true or false; default true */
+                consumer?: unknown;
+                /** @description Day the claim became due (for judgment: day the judgment became final), YYYY-MM-DD; default the same day three years ago */
+                due?: unknown;
+                /** @description general (6 years), periodic, business (3 years), sale (2 years, art. 554), judgment (6 years), judgmentPeriodic (3 years); default general */
+                kind?: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebtLimitationResponseDto"];
+                };
+            };
+        };
+    };
+    InheritanceConfirmationController_get: {
+        parameters: {
+            query?: {
+                /** @description Number of heirs and other interested persons, 1-30; default 2 */
+                heirs?: string;
+                /** @description none, ordinary (handwritten, notarial or allographic), vindication (with a vindication legacy) or special (oral, travel, military); default none */
+                will?: string;
+                /** @description Will already opened and announced, true or false; default false */
+                willOpened?: string;
+                /** @description All heirs agree on who inherits and the shares, true or false; default true */
+                allAgree?: string;
+                /** @description It is unclear whether there are other heirs, true or false; default false */
+                unknownHeirs?: string;
+                /** @description Persons who consent to the draft protocol separately (not at a joint visit); default 0 */
+                separateConsents?: string;
+                /** @description Real property or a cooperative flat with a land register in the estate, true or false; default false */
+                property?: string;
+                /** @description Copies of the certificate or decision, 0-30; default = heirs */
+                copies?: string;
+                /** @description Pages in one copy, 1-50; default 3 */
+                pagesPerCopy?: string;
+                /** @description Date of death YYYY-MM-DD (earliest date under Civil Code art. 1026) */
+                deathDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InheritanceConfirmationResponseDto"];
                 };
             };
         };
