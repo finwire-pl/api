@@ -8783,7 +8783,7 @@ export interface components {
             municipalitySearch: Record<string, never> | null;
             /** @description finwire_child_benefits_payout: PLN billion paid in the month, year on year, history */
             childBenefitsPayout: Record<string, never> | null;
-            /** @description Family benefits from municipalities (Council of Ministers regulation, reviewed every 3 years): current and upcoming amounts with legal basis, benefit period, income rule, next review dates, świadczenie pielęgnacyjne (computed from the minimum wage), Dobry Start and finwire_family_allowance_real (PLN in prices of the review month, history) */
+            /** @description Family benefits from municipalities (Council of Ministers regulation, reviewed every 3 years): current and upcoming amounts with legal basis, benefit period, income rule, next review dates, świadczenie pielęgnacyjne (computed from the minimum wage), Dobry Start, finwire_family_allowance_real (PLN in prices of the review month, history) and activeParent (Aktywny Rodzic amounts, child age, contribution threshold from the minimum wage, deadlines from the act) */
             familyBenefitAmounts: Record<string, never> | null;
             /** @description Social assistance from municipalities (ustawa o pomocy społecznej): income criteria and maximum permanent allowance with legal basis, allowance rules, housing allowance thresholds (GUS average wage), energy allowance, heating and energy vouchers with application windows */
             socialAssistance: Record<string, never> | null;

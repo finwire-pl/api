@@ -7,6 +7,8 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
 ### Changed
 
+- `GET /v1/family-benefits`: new block `familyBenefitAmounts.activeParent` - Aktywny Rodzic from the act (`act`, `checkedOn`): monthly amounts of the three benefits (`atWork`, `inNursery` with the maximum, `atHome`), full-period totals, child age in months, end of the nursery benefit (school year of the 3rd or 4th birthday), contribution threshold of the parents in % and PLN of the minimum wage (`contributionThreshold`), decision deadline in months, nursery payment day, and `pagePath` of the finwire.pl calculator.
+- MCP server 1.61.0: `get_family_benefits` gives the Aktywny Rodzic amounts, conditions and deadlines with a link to the calculator.
 - `GET /v1/legal-changes/president-desk`: new field `pageUrl` in `awaiting` and `decisions` - finwire.pl page of the act (`/ustawy/druk-{print}`: status today, stages in the Sejm, Senate and with the President, changes quoted from the print, entry into force from the Journal of Laws). Only finance acts covered by at least one finwire.pl note or article have a page; otherwise `null`.
 - MCP server 1.60.0: `get_bills_awaiting_president` gives the finwire.pl page of the act next to each act that has one.
 
