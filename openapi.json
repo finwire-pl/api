@@ -28120,6 +28120,11 @@
             "type": "string",
             "nullable": true,
             "description": "Latest finwire.pl note about the act"
+          },
+          "pageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "finwire.pl page of the act (status, changes, entry into force); only finance acts covered by a finwire.pl note or article"
           }
         },
         "required": [
@@ -28134,7 +28139,8 @@
           "overdue",
           "finance",
           "sejmUrl",
-          "noteUrl"
+          "noteUrl",
+          "pageUrl"
         ]
       },
       "PresidentDeskDecisionDto": {
@@ -28190,6 +28196,10 @@
           "noteUrl": {
             "type": "string",
             "nullable": true
+          },
+          "pageUrl": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -28202,7 +28212,8 @@
           "source",
           "finance",
           "sejmUrl",
-          "noteUrl"
+          "noteUrl",
+          "pageUrl"
         ]
       },
       "PresidentDeskDataDto": {

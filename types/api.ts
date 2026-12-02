@@ -10954,6 +10954,8 @@ export interface components {
             sejmUrl: string | null;
             /** @description Latest finwire.pl note about the act */
             noteUrl: string | null;
+            /** @description finwire.pl page of the act (status, changes, entry into force); only finance acts covered by a finwire.pl note or article */
+            pageUrl: string | null;
         };
         PresidentDeskDecisionDto: {
             term: number | null;
@@ -10973,6 +10975,7 @@ export interface components {
             finance: boolean;
             sejmUrl: string | null;
             noteUrl: string | null;
+            pageUrl: string | null;
         };
         PresidentDeskDataDto: {
             /**

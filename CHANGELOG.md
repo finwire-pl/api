@@ -3,6 +3,13 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-02
+
+### Changed
+
+- `GET /v1/legal-changes/president-desk`: new field `pageUrl` in `awaiting` and `decisions` - finwire.pl page of the act (`/ustawy/druk-{print}`: status today, stages in the Sejm, Senate and with the President, changes quoted from the print, entry into force from the Journal of Laws). Only finance acts covered by at least one finwire.pl note or article have a page; otherwise `null`.
+- MCP server 1.60.0: `get_bills_awaiting_president` gives the finwire.pl page of the act next to each act that has one.
+
 ## 2026-12-01
 
 ### Added
