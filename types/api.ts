@@ -300,7 +300,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Median and percentile wages + provincial averages (GUS) */
+        /** Median and percentile wages + provincial averages (GUS), the national median month by month (medianMonthly) and teacher base pay against the median (finwire_teacher_median_ratio) */
         get: operations["ReferenceController_wages"];
         put?: never;
         post?: never;
@@ -1116,7 +1116,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** NBP gold price: latest quote, period changes, all-time high, 12-month average */
+        /** NBP gold price: latest quote, period changes, all-time high, 12-month average, year by year (average, low, high, last quote) and finwire_gold_avg_change */
         get: operations["MacroController_gold"];
         put?: never;
         post?: never;
@@ -2170,7 +2170,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** finwire Coal Price (finwire_coal_price_pl) and finwire Waste Fee (finwire_waste_fee_pl): annual average price of a tonne of hard coal and monthly fee for sorted waste collection per person in multi-family buildings, Poland and 16 provinces (GUS BDL) */
+        /** finwire Coal Price (finwire_coal_price_pl), finwire Waste Fee (finwire_waste_fee_pl) and household gas (tariff W-1.1) price per 1 kWh with the finwire Gas Price Spread (finwire_gas_region_spread, most expensive minus cheapest province): annual averages, Poland and 16 provinces (GUS BDL) */
         get: operations["RegionalController_coalWastePrices"];
         put?: never;
         post?: never;
@@ -3343,7 +3343,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** finwire exchange rate forecast against PLN for 12 currencies from the latest NBP table A: point, forward rate from the central bank rate difference, 50% and 80% ranges for the next table, 1 week, 1, 3, 6 and 12 months (only horizons that passed the backtest accuracy gate), 10-year backtest accuracy and accuracy of resolved forecasts frozen on the day they were made (finwire_fxcast_eur_3m, finwire_fxcast_usd_3m, finwire_fxcast_gbp_3m, finwire_fxcast_chf_3m, finwire_fxcast_nok_3m). A model range, not investment advice. */
+        /** finwire exchange rate forecast against PLN for 12 currencies from the latest NBP table A: point, forward rate from the central bank rate difference, 50% and 80% ranges for the next table, 1 week, 1, 3, 6 and 12 months (only horizons that passed the backtest accuracy gate), 10-year backtest accuracy and accuracy of resolved forecasts frozen on the day they were made (finwire_fxcast_eur_3m, finwire_fxcast_usd_3m, finwire_fxcast_gbp_3m, finwire_fxcast_chf_3m, finwire_fxcast_nok_3m). A model range, not investment advice. With currency: also the NBP mid rate month by month (monthly) and the latest rate against the last 12 months of NBP fixings (yearPosition; for EUR the index finwire_eur_12m_percentile). */
         get: operations["CurrencyForecastController_get"];
         put?: never;
         post?: never;
@@ -3600,6 +3600,23 @@ export interface paths {
         };
         /** Confirming who inherits in Poland: court decision (stwierdzenie nabycia spadku) vs notarial certificate of inheritance (akt poświadczenia dziedziczenia). Cost of both routes with each item and legal basis (court fees, Inheritance Register fee, maximum notary fees with VAT and copies, land register), whether the notary route is available (agreement of all, special will, unknown heirs), visits, time, documents, the waiting period of Civil Code art. 1026, and Ministry of Justice statistics: notarial certificates per year and the average duration of non-contentious cases in district courts. */
         get: operations["InheritanceConfirmationController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/care-benefits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Care benefits in Poland with the legal act and the date each amount applies from: care benefit (zasiłek pielęgnacyjny) and how long it has not changed, nursing benefit (świadczenie pielęgnacyjne) this year and next year computed from the minimum wage, special care allowance, care supplement to the pension (dodatek pielęgnacyjny), social pension (renta socjalna) gross and net with the survivor pension cap, support benefit range, earning limits for the social pension and the index finwire_care_benefit_real (care benefit in prices of the month since which it has not changed, GUS CPI). */
+        get: operations["CareBenefitsController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4424,6 +4441,12 @@ export interface components {
             medianPln: number;
             breakpoints: components["schemas"]["WageBreakpointDto"][];
             regionAvg: components["schemas"]["WageRegionAvgDto"];
+            /** @description National median and mean gross wage from each monthly GUS release, newest first: { period, medianPln, meanPln, medianMomPct, medianYoyPct } */
+            medianMonthly: Record<string, never>[];
+            /** @description finwire_teacher_median_ratio: base pay of a chartered teacher (nauczyciel dyplomowany) with a master degree as % of the national median: { id, value, period, periodLabel } */
+            teacherMedianRatio: Record<string, never> | null;
+            /** @description Teacher base pay by promotion level and education with % of the median: { level, education, basePayPln, pctOfMedian } */
+            teacherRates: Record<string, never>[];
         };
         WagesResponseDto: {
             data: components["schemas"]["WagesDataDto"];
@@ -7674,6 +7697,8 @@ export interface components {
             historyFrom: string | null;
             /** @example 3487 */
             quotesCount: number | null;
+            /** @description Year by year from all NBP quotes: { asOf, years: [{ year, avgPln, min, max, first, last, quotes, avgChangePct, lastChangePct, partial }], avgChangeIndex: { id: "finwire_gold_avg_change", value, period, partial } }. The last year is partial (quotes to asOf). */
+            yearly: Record<string, never> | null;
         };
         GoldResponseDto: {
             data: components["schemas"]["GoldDataDto"];
@@ -11940,10 +11965,13 @@ export interface components {
             points: components["schemas"]["AnnualPointDto"][];
         };
         CoalWastePricesDataDto: {
-            /** @example finwire_coal_price_pl */
-            id: string;
+            /**
+             * @description Index id of the series; null for gas (its index is spreadIndexId)
+             * @example finwire_coal_price_pl
+             */
+            id: string | null;
             /** @enum {string} */
-            series: "coal" | "waste";
+            series: "coal" | "waste" | "gas";
             /** @example Węgiel kamienny za 1 t */
             label: string;
             /** @example zł/t */
@@ -11957,6 +11985,13 @@ export interface components {
             sourceUpdatedAt: string | null;
             poland: components["schemas"]["AnnualPointDto"][];
             provinces: components["schemas"]["CoalWasteProvinceDto"][];
+            /**
+             * @description series=gas only
+             * @example finwire_gas_region_spread
+             */
+            spreadIndexId?: string;
+            /** @description series=gas only: per year the cheapest and the most expensive province and the difference per 1 kWh (finwire_gas_region_spread), from all 16 provinces */
+            spread?: Record<string, never>[];
         };
         CoalWastePricesResponseDto: {
             data: components["schemas"]["CoalWastePricesDataDto"];
@@ -14383,6 +14418,11 @@ export interface components {
         };
         InheritanceConfirmationResponseDto: {
             /** @description Projection of the dataset inheritance-confirmation (see /v1/datasets/inheritance-confirmation) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        CareBenefitsResponseDto: {
+            /** @description Projection of the dataset care-benefits (see /v1/datasets/care-benefits) */
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
@@ -17106,8 +17146,8 @@ export interface operations {
     RegionalController_coalWastePrices: {
         parameters: {
             query?: {
-                /** @description coal (default) or waste */
-                series?: "coal" | "waste";
+                /** @description coal (default), waste or gas (natural gas W-1.1 per 1 kWh) */
+                series?: "coal" | "waste" | "gas";
                 /** @description Province slug without diacritics, e.g. kujawsko-pomorskie; default all 16 */
                 region?: string;
             };
@@ -19186,6 +19226,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InheritanceConfirmationResponseDto"];
+                };
+            };
+        };
+    };
+    CareBenefitsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareBenefitsResponseDto"];
                 };
             };
         };

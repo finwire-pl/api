@@ -3,6 +3,24 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-03
+
+### Added
+
+- `GET /v1/care-benefits` - dataset `care-benefits`: care benefits in Poland with the legal act and the date each amount applies from - care benefit (zasiłek pielęgnacyjny) with the date since which it has not changed and the next review, nursing benefit (świadczenie pielęgnacyjne) this year and next year computed from the minimum wage with the minister announcement, special care allowance, care supplement to the pension (dodatek pielęgnacyjny), social pension (renta socjalna) gross and net with the survivor pension cap and the earning limits, support benefit range.
+- New finwire index `finwire_care_benefit_real` (finwire Real Care Benefit): the care benefit in prices of the month since which its amount has not changed, GUS CPI month on month; `/v1/finwire-index/finwire_care_benefit_real`.
+- MCP server 1.62.0: new tool `get_care_benefits` (see also Changed).
+- Client: `careBenefits()`.
+- finwire indices `finwire_gold_avg_change` (change of the annual average NBP gold price vs the previous year, %), `finwire_gas_region_spread` (price of 1 kWh of household gas, tariff W-1.1, in the most expensive minus the cheapest province, Statistics Poland), `finwire_eur_12m_percentile` (share of NBP table A fixings of the previous 365 days with a lower EUR mid rate than the latest one) and `finwire_teacher_median_ratio` (base pay of a chartered teacher with a master degree as % of the national median gross wage). All four are in `/v1/finwire-index`.
+
+### Changed
+
+- `GET /v1/series/gold`: new block `yearly` - year by year from all NBP quotes (`avgPln`, `min`, `max`, `first`, `last`, `quotes`, `avgChangePct`, `lastChangePct`, `partial` for the current year) and `avgChangeIndex` with `finwire_gold_avg_change`; `null` when not available.
+- `GET /v1/coal-waste-prices`: new value `series=gas` - price of 1 kWh of natural gas from the grid for households (tariff W-1.1), Poland and 16 provinces, with `spreadIndexId` and `spread` (per year: cheapest and most expensive province and the difference, `finwire_gas_region_spread`). For `series=gas` the field `id` is `null`.
+- `GET /v1/wages`: new fields `medianMonthly` (national median and mean gross wage from each monthly GUS release with `medianMomPct` and `medianYoyPct`, newest first), `teacherMedianRatio` (`finwire_teacher_median_ratio`) and `teacherRates` (teacher base pay by level and education with % of the median).
+- `GET /v1/currencies/forecast?currency=`: new fields per currency `monthly` (NBP mid rate month by month: `openPln`, `minPln`, `maxPln`, `closePln`, `lastDate`, `changePct`, `partial`, `tables`) and `yearPosition` (latest fixing against the previous 365 days: `belowSharePct`, `aboveSharePct`, `tables`, `from`, `min`, `max`; for EUR `indexId` `finwire_eur_12m_percentile`). Only when `currency` is given.
+- MCP server 1.62.0: `get_currency_rates` (gold) gives the annual average and `finwire_gold_avg_change`; `get_coal_waste_prices` accepts `series` `gas` with `finwire_gas_region_spread`; `get_regional_data` with `topic` `wages` gives the national median month on month and year on year and `finwire_teacher_median_ratio`; `get_currency_forecast` with `currency` gives the rate against the last 12 months (`finwire_eur_12m_percentile` for EUR) and the last months.
+
 ## 2026-12-02
 
 ### Changed

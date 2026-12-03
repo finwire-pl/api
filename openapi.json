@@ -585,7 +585,7 @@
             }
           }
         },
-        "summary": "Median and percentile wages + provincial averages (GUS)",
+        "summary": "Median and percentile wages + provincial averages (GUS), the national median month by month (medianMonthly) and teacher base pay against the median (finwire_teacher_median_ratio)",
         "tags": [
           "Reference data"
         ]
@@ -1997,7 +1997,7 @@
             }
           }
         },
-        "summary": "NBP gold price: latest quote, period changes, all-time high, 12-month average",
+        "summary": "NBP gold price: latest quote, period changes, all-time high, 12-month average, year by year (average, low, high, last quote) and finwire_gold_avg_change",
         "tags": [
           "Macro and prices"
         ]
@@ -3998,11 +3998,12 @@
             "name": "series",
             "required": false,
             "in": "query",
-            "description": "coal (default) or waste",
+            "description": "coal (default), waste or gas (natural gas W-1.1 per 1 kWh)",
             "schema": {
               "enum": [
                 "coal",
-                "waste"
+                "waste",
+                "gas"
               ],
               "type": "string",
               "example": "coal"
@@ -4031,7 +4032,7 @@
             }
           }
         },
-        "summary": "finwire Coal Price (finwire_coal_price_pl) and finwire Waste Fee (finwire_waste_fee_pl): annual average price of a tonne of hard coal and monthly fee for sorted waste collection per person in multi-family buildings, Poland and 16 provinces (GUS BDL)",
+        "summary": "finwire Coal Price (finwire_coal_price_pl), finwire Waste Fee (finwire_waste_fee_pl) and household gas (tariff W-1.1) price per 1 kWh with the finwire Gas Price Spread (finwire_gas_region_spread, most expensive minus cheapest province): annual averages, Poland and 16 provinces (GUS BDL)",
         "tags": [
           "Real estate"
         ]
@@ -7098,7 +7099,7 @@
             }
           }
         },
-        "summary": "finwire exchange rate forecast against PLN for 12 currencies from the latest NBP table A: point, forward rate from the central bank rate difference, 50% and 80% ranges for the next table, 1 week, 1, 3, 6 and 12 months (only horizons that passed the backtest accuracy gate), 10-year backtest accuracy and accuracy of resolved forecasts frozen on the day they were made (finwire_fxcast_eur_3m, finwire_fxcast_usd_3m, finwire_fxcast_gbp_3m, finwire_fxcast_chf_3m, finwire_fxcast_nok_3m). A model range, not investment advice.",
+        "summary": "finwire exchange rate forecast against PLN for 12 currencies from the latest NBP table A: point, forward rate from the central bank rate difference, 50% and 80% ranges for the next table, 1 week, 1, 3, 6 and 12 months (only horizons that passed the backtest accuracy gate), 10-year backtest accuracy and accuracy of resolved forecasts frozen on the day they were made (finwire_fxcast_eur_3m, finwire_fxcast_usd_3m, finwire_fxcast_gbp_3m, finwire_fxcast_chf_3m, finwire_fxcast_nok_3m). A model range, not investment advice. With currency: also the NBP mid rate month by month (monthly) and the latest rate against the last 12 months of NBP fixings (yearPosition; for EUR the index finwire_eur_12m_percentile).",
         "tags": [
           "FX"
         ]
@@ -8112,6 +8113,28 @@
         "summary": "Confirming who inherits in Poland: court decision (stwierdzenie nabycia spadku) vs notarial certificate of inheritance (akt po\u015bwiadczenia dziedziczenia). Cost of both routes with each item and legal basis (court fees, Inheritance Register fee, maximum notary fees with VAT and copies, land register), whether the notary route is available (agreement of all, special will, unknown heirs), visits, time, documents, the waiting period of Civil Code art. 1026, and Ministry of Justice statistics: notarial certificates per year and the average duration of non-contentious cases in district courts.",
         "tags": [
           "Calculators"
+        ]
+      }
+    },
+    "/v1/care-benefits": {
+      "get": {
+        "operationId": "CareBenefitsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareBenefitsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Care benefits in Poland with the legal act and the date each amount applies from: care benefit (zasi\u0142ek piel\u0119gnacyjny) and how long it has not changed, nursing benefit (\u015bwiadczenie piel\u0119gnacyjne) this year and next year computed from the minimum wage, special care allowance, care supplement to the pension (dodatek piel\u0119gnacyjny), social pension (renta socjalna) gross and net with the survivor pension cap, support benefit range, earning limits for the social pension and the index finwire_care_benefit_real (care benefit in prices of the month since which it has not changed, GUS CPI).",
+        "tags": [
+          "Series"
         ]
       }
     },
@@ -10383,6 +10406,25 @@
           },
           "regionAvg": {
             "$ref": "#/components/schemas/WageRegionAvgDto"
+          },
+          "medianMonthly": {
+            "description": "National median and mean gross wage from each monthly GUS release, newest first: { period, medianPln, meanPln, medianMomPct, medianYoyPct }",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "teacherMedianRatio": {
+            "type": "object",
+            "nullable": true,
+            "description": "finwire_teacher_median_ratio: base pay of a chartered teacher (nauczyciel dyplomowany) with a master degree as % of the national median: { id, value, period, periodLabel }"
+          },
+          "teacherRates": {
+            "description": "Teacher base pay by promotion level and education with % of the median: { level, education, basePayPln, pctOfMedian }",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         },
         "required": [
@@ -10392,7 +10434,10 @@
           "meanPln",
           "medianPln",
           "breakpoints",
-          "regionAvg"
+          "regionAvg",
+          "medianMonthly",
+          "teacherMedianRatio",
+          "teacherRates"
         ]
       },
       "WagesResponseDto": {
@@ -19164,6 +19209,11 @@
             "type": "number",
             "nullable": true,
             "example": 3487
+          },
+          "yearly": {
+            "type": "object",
+            "nullable": true,
+            "description": "Year by year from all NBP quotes: { asOf, years: [{ year, avgPln, min, max, first, last, quotes, avgChangePct, lastChangePct, partial }], avgChangeIndex: { id: \"finwire_gold_avg_change\", value, period, partial } }. The last year is partial (quotes to asOf)."
           }
         },
         "required": [
@@ -19174,7 +19224,8 @@
           "allTimeHigh",
           "avg12mPln",
           "historyFrom",
-          "quotesCount"
+          "quotesCount",
+          "yearly"
         ]
       },
       "GoldResponseDto": {
@@ -30730,13 +30781,16 @@
         "properties": {
           "id": {
             "type": "string",
-            "example": "finwire_coal_price_pl"
+            "nullable": true,
+            "example": "finwire_coal_price_pl",
+            "description": "Index id of the series; null for gas (its index is spreadIndexId)"
           },
           "series": {
             "type": "string",
             "enum": [
               "coal",
-              "waste"
+              "waste",
+              "gas"
             ]
           },
           "label": {
@@ -30773,6 +30827,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CoalWasteProvinceDto"
+            }
+          },
+          "spreadIndexId": {
+            "type": "string",
+            "example": "finwire_gas_region_spread",
+            "description": "series=gas only"
+          },
+          "spread": {
+            "description": "series=gas only: per year the cheapest and the most expensive province and the difference per 1 kWh (finwire_gas_region_spread), from all 16 provinces",
+            "type": "array",
+            "items": {
+              "type": "object"
             }
           }
         },
@@ -37436,6 +37502,22 @@
           "data": {
             "type": "object",
             "description": "Projection of the dataset inheritance-confirmation (see /v1/datasets/inheritance-confirmation)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "CareBenefitsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset care-benefits (see /v1/datasets/care-benefits)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"
