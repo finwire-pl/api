@@ -7,6 +7,7 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
 ### Changed
 
+- MCP server 1.63.0: no Polish public health insurance guidance. `get_business_guide` drops NFZ eligibility, voluntary enrollment and EHIC facts; topic `health` is now `social-security` (A1 certificate, EU coordination). `get_legal_limits` and `get_dataset` (legal-limits) drop the `voluntaryHealth` block; `finwire_health_contribution_forecast` is not available in MCP. `/v1` is unchanged.
 - `POST /mcp` rate limit (600/minute per IP) now counts each JSON-RPC message in a batch, not one per HTTP request. Single-message requests are unchanged.
 
 ## 2026-12-03
