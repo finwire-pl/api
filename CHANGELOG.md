@@ -3,6 +3,12 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-04
+
+### Changed
+
+- `POST /mcp` rate limit (600/minute per IP) now counts each JSON-RPC message in a batch, not one per HTTP request. Single-message requests are unchanged.
+
 ## 2026-12-03
 
 ### Added
