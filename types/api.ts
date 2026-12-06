@@ -2374,7 +2374,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Poland compared with OECD countries (OECD, CC BY 4.0): pension replacement rates from Pensions at a Glance (net and gross, men and women, average wage, mandatory schemes) and the tax wedge from Taxing Wages (6 household profiles, history since 2000), with finwire_oecd_pension_gap and finwire_oecd_tax_wedge_gap */
+        /** Poland compared with OECD countries (OECD, CC BY 4.0): pension replacement rates and retirement ages from Pensions at a Glance (net and gross rates, men and women, average wage, mandatory schemes; current and future normal retirement age, effective labour market exit age and years after exit) and the tax wedge from Taxing Wages (6 household profiles, history since 2000), with finwire_oecd_pension_gap and finwire_oecd_tax_wedge_gap */
         get: operations["RegionalController_oecdComparison"];
         put?: never;
         post?: never;
@@ -3515,6 +3515,23 @@ export interface paths {
         };
         /** Occasional leave in Poland (urlop okolicznościowy, § 15-16 of the regulation on justifying absence from work and granting time off): paid days off for the employee's wedding, the birth of a child, the wedding of a child, and the death and funeral of a relative by degree of kinship, with the pay for those days from the gross monthly pay and the table of all events. */
         get: operations["OccasionalLeaveController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/activation-allowance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Activation allowance in Poland (dodatek aktywizacyjny, art. 233 of the Act on the labour market): an unemployed person with the right to the unemployment benefit who finds a job or starts a business on their own gets 50% of the benefit for half of the remaining benefit period. Amount per month and in total for work from a given day of the benefit, comparison with staying on the benefit to the end and with the pay, exclusions (last employer, work abroad, business from a public grant). */
+        get: operations["ActivationAllowanceController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12941,6 +12958,8 @@ export interface components {
             pensionReplacement: Record<string, never> | null;
             /** @description OECD Taxing Wages (DSD_TAX_WAGES_COMP@DF_TW_COMP): tax wedge (% of total labour costs) for the chosen household profile in every OECD country with an EU membership flag, Poland, OECD averages, history of Poland and the OECD average for a single person at the average wage, and finwire_oecd_tax_wedge_gap (Poland minus the OECD average, percentage points) */
             taxWedge: Record<string, never> | null;
+            /** @description OECD Pensions at a Glance (DSD_PAG@DF_PAG): year of system parameters; current and future normal retirement age (years, full career from age 22), effective labour market exit age and expected years after exit for men and women in every country of the OECD comparison with an EU membership flag, Poland, the OECD and EU averages, and the effective exit age of Poland and the OECD average since 2000 */
+            retirementAge: Record<string, never> | null;
         };
         OecdComparisonResponseDto: {
             data: components["schemas"]["OecdComparisonDataDto"];
@@ -14393,6 +14412,11 @@ export interface components {
         };
         OccasionalLeaveResponseDto: {
             /** @description Projection of the dataset occasional-leave (see /v1/datasets/occasional-leave) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        ActivationAllowanceResponseDto: {
+            /** @description Projection of the dataset activation-allowance (see /v1/datasets/activation-allowance) */
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
@@ -17413,7 +17437,7 @@ export interface operations {
     RegionalController_oecdComparison: {
         parameters: {
             query?: {
-                /** @description pension or tax-wedge; default both */
+                /** @description pension, tax-wedge or retirement-age; default all */
                 topic?: string;
                 /** @description Tax wedge household profile: single_67, single_100 (default), single_167, couple_2c_one_earner, couple_2c_100_67, couple_2c_100_100 */
                 profile?: string;
@@ -19042,6 +19066,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OccasionalLeaveResponseDto"];
+                };
+            };
+        };
+    };
+    ActivationAllowanceController_get: {
+        parameters: {
+            query?: {
+                /** @description First day of the benefit right, YYYY-MM-DD; default 30 days before jobStart */
+                benefitStart?: string;
+                /** @description First day of work (and of the application), YYYY-MM-DD; default today */
+                jobStart?: string;
+                /** @description Benefit period under art. 225 sec. 1: 180 or 365 days; default 180 */
+                period?: "180" | "365";
+                /** @description At least 20 years of service: benefit 120% in the comparison (the allowance does not change), true or false */
+                seniorityBonus?: string;
+                /** @description Gross monthly pay in the new job, PLN; default the minimum wage on jobStart */
+                monthlyGross?: string;
+                /** @description praca (job found on own initiative, default), dzialalnosc (own business without a grant, de minimis), ostatni-pracodawca, za-granica, dotacja (excluded under art. 233 sec. 5) */
+                work?: "praca" | "dzialalnosc" | "ostatni-pracodawca" | "za-granica" | "dotacja";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivationAllowanceResponseDto"];
                 };
             };
         };

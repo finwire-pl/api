@@ -3,6 +3,18 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-06
+
+### Added
+
+- `GET /v1/activation-allowance` - dataset `activation-allowance`: activation allowance (dodatek aktywizacyjny) under art. 233 of the Act on the labour market and employment services - 50% of the unemployment benefit from the Minister of Labour announcements for half of the benefit period left on the first day of work, monthly payments (part month = amount / 30 x days) and total, the benefit to the end of the period, the pay for the same days and the difference, a table by benefit day, exclusions under art. 233 sec. 5. Parameters `benefitStart`, `jobStart`, `period`, `seniorityBonus`, `monthlyGross`, `work`.
+- MCP server 1.66.0: new tool `calc_activation_allowance`; `get_oecd_comparison` accepts `topic` `retirement-age` and gives the retirement age of every country now and after reforms with a link to the finwire.pl retirement age page.
+
+### Changed
+
+- `GET /v1/oecd/comparison`: new `topic=retirement-age` and new block `retirementAge` (OECD Pensions at a Glance, DSD_PAG@DF_PAG): current and future normal retirement age of men and women with a full career from age 22 (`currentMale`, `currentFemale`, `futureMale`, `futureFemale`), effective labour market exit age (`exitAgeMale`, `exitAgeFemale`) and expected years after exit (`yearsAfterExitMale`, `yearsAfterExitFemale`) for every country with `euMember`, Poland, the OECD and EU averages, and `exitAgeHistory` of Poland and the OECD average since 2000. Without `topic` the response has all three blocks.
+- `GET /v1/labour-office-support`: the act in `acts.labourMarket.journal` and the dataset source is now the consolidated text Dz.U. 2026 poz. 1575 (was the original act Dz.U. 2025 poz. 620); `baseEli` stays `DU/2025/620`.
+
 ## 2026-12-04
 
 ### Changed

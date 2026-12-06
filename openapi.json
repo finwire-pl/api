@@ -4429,7 +4429,7 @@
             "name": "topic",
             "required": false,
             "in": "query",
-            "description": "pension or tax-wedge; default both",
+            "description": "pension, tax-wedge or retirement-age; default all",
             "schema": {
               "example": "pension",
               "type": "string"
@@ -4458,7 +4458,7 @@
             }
           }
         },
-        "summary": "Poland compared with OECD countries (OECD, CC BY 4.0): pension replacement rates from Pensions at a Glance (net and gross, men and women, average wage, mandatory schemes) and the tax wedge from Taxing Wages (6 household profiles, history since 2000), with finwire_oecd_pension_gap and finwire_oecd_tax_wedge_gap",
+        "summary": "Poland compared with OECD countries (OECD, CC BY 4.0): pension replacement rates and retirement ages from Pensions at a Glance (net and gross rates, men and women, average wage, mandatory schemes; current and future normal retirement age, effective labour market exit age and years after exit) and the tax wedge from Taxing Wages (6 household profiles, history since 2000), with finwire_oecd_pension_gap and finwire_oecd_tax_wedge_gap",
         "tags": [
           "Real estate"
         ]
@@ -7590,6 +7590,98 @@
           }
         },
         "summary": "Occasional leave in Poland (urlop okoliczno\u015bciowy, \u00a7 15-16 of the regulation on justifying absence from work and granting time off): paid days off for the employee's wedding, the birth of a child, the wedding of a child, and the death and funeral of a relative by degree of kinship, with the pay for those days from the gross monthly pay and the table of all events.",
+        "tags": [
+          "Calculators"
+        ]
+      }
+    },
+    "/v1/activation-allowance": {
+      "get": {
+        "operationId": "ActivationAllowanceController_get",
+        "parameters": [
+          {
+            "name": "benefitStart",
+            "required": false,
+            "in": "query",
+            "description": "First day of the benefit right, YYYY-MM-DD; default 30 days before jobStart",
+            "schema": {
+              "example": "2026-11-06",
+              "type": "string"
+            }
+          },
+          {
+            "name": "jobStart",
+            "required": false,
+            "in": "query",
+            "description": "First day of work (and of the application), YYYY-MM-DD; default today",
+            "schema": {
+              "example": "2026-12-06",
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "description": "Benefit period under art. 225 sec. 1: 180 or 365 days; default 180",
+            "schema": {
+              "enum": [
+                "180",
+                "365"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "seniorityBonus",
+            "required": false,
+            "in": "query",
+            "description": "At least 20 years of service: benefit 120% in the comparison (the allowance does not change), true or false",
+            "schema": {
+              "example": false,
+              "type": "string"
+            }
+          },
+          {
+            "name": "monthlyGross",
+            "required": false,
+            "in": "query",
+            "description": "Gross monthly pay in the new job, PLN; default the minimum wage on jobStart",
+            "schema": {
+              "example": 6000,
+              "type": "string"
+            }
+          },
+          {
+            "name": "work",
+            "required": false,
+            "in": "query",
+            "description": "praca (job found on own initiative, default), dzialalnosc (own business without a grant, de minimis), ostatni-pracodawca, za-granica, dotacja (excluded under art. 233 sec. 5)",
+            "schema": {
+              "enum": [
+                "praca",
+                "dzialalnosc",
+                "ostatni-pracodawca",
+                "za-granica",
+                "dotacja"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivationAllowanceResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Activation allowance in Poland (dodatek aktywizacyjny, art. 233 of the Act on the labour market): an unemployed person with the right to the unemployment benefit who finds a job or starts a business on their own gets 50% of the benefit for half of the remaining benefit period. Amount per month and in total for work from a given day of the benefit, comparison with staying on the benefit to the end and with the pay, exclusions (last employer, work abroad, business from a public grant).",
         "tags": [
           "Calculators"
         ]
@@ -33380,12 +33472,18 @@
             "type": "object",
             "nullable": true,
             "description": "OECD Taxing Wages (DSD_TAX_WAGES_COMP@DF_TW_COMP): tax wedge (% of total labour costs) for the chosen household profile in every OECD country with an EU membership flag, Poland, OECD averages, history of Poland and the OECD average for a single person at the average wage, and finwire_oecd_tax_wedge_gap (Poland minus the OECD average, percentage points)"
+          },
+          "retirementAge": {
+            "type": "object",
+            "nullable": true,
+            "description": "OECD Pensions at a Glance (DSD_PAG@DF_PAG): year of system parameters; current and future normal retirement age (years, full career from age 22), effective labour market exit age and expected years after exit for men and women in every country of the OECD comparison with an EU membership flag, Poland, the OECD and EU averages, and the effective exit age of Poland and the OECD average since 2000"
           }
         },
         "required": [
           "asOf",
           "pensionReplacement",
-          "taxWedge"
+          "taxWedge",
+          "retirementAge"
         ]
       },
       "OecdComparisonResponseDto": {
@@ -37422,6 +37520,22 @@
           "data": {
             "type": "object",
             "description": "Projection of the dataset occasional-leave (see /v1/datasets/occasional-leave)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ActivationAllowanceResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset activation-allowance (see /v1/datasets/activation-allowance)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"
