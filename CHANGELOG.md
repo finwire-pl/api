@@ -7,6 +7,15 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
 ### Added
 
+- `GET /v1/agri/prices` - dataset `agri-prices`: average procurement prices of farm products in Poland from GUS, monthly (wheat, rye, barley, oats, triticale, maize, potatoes, cow milk, pigs, cattle, poultry) with month and year changes, the 120-month average, the highest monthly price and history (`months`, 1-240, default 36); price relations from the latest month (units of product a farmer sells for one unit of fertiliser, feed, diesel, coal, herbicide or machinery) and `suspectRelationPeriods`.
+- `GET /v1/agri/profitability` - dataset `agri-profitability`: new finwire index `finwire_agri_profitability` (finwire Farm Profitability Index) with sector subindices, weights from the GUS value of farm procurement, coverage, history, correlation with the GUS farm business climate survey and the GUS price scissors; also in `/v1/finwire-index/finwire_agri_profitability`.
+- MCP server 1.67.0: new tools `get_agri_prices` and `get_agri_profitability`.
+- Client: `agriPrices()`, `agriProfitability()`.
+
+## 2026-12-06
+
+### Added
+
 - `GET /v1/activation-allowance` - dataset `activation-allowance`: activation allowance (dodatek aktywizacyjny) under art. 233 of the Act on the labour market and employment services - 50% of the unemployment benefit from the Minister of Labour announcements for half of the benefit period left on the first day of work, monthly payments (part month = amount / 30 x days) and total, the benefit to the end of the period, the pay for the same days and the difference, a table by benefit day, exclusions under art. 233 sec. 5. Parameters `benefitStart`, `jobStart`, `period`, `seniorityBonus`, `monthlyGross`, `work`.
 - MCP server 1.66.0: new tool `calc_activation_allowance`; `get_oecd_comparison` accepts `topic` `retirement-age` and gives the retirement age of every country now and after reforms with a link to the finwire.pl retirement age page.
 

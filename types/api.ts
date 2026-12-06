@@ -3421,6 +3421,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/agri/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Average procurement prices of farm products in Poland from Statistics Poland (GUS, monthly): wheat, rye, barley, oats, triticale, maize, potatoes (PLN per dt), cow milk (PLN per hl), pigs, cattle and poultry live weight (PLN per kg), with change on the month and on the year, the 120-month average and monthly history; price relations: how much product a farmer sells to buy one unit of fertiliser, feed, diesel, coal, herbicide or machinery. */
+        get: operations["AgriController_prices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/agri/profitability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** finwire Farm Profitability Index (finwire_agri_profitability, monthly): how much fertiliser or feed a sold farm product buys compared with the average of the previous 120 months, by sector (cereals, pigs, milk, cattle, potatoes, poultry), weighted by the sectors share in the value of farm procurement (GUS); with sector history, weights, correlation with the GUS farm business climate survey and the GUS price scissors. */
+        get: operations["AgriController_profitability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/build-cost": {
         parameters: {
             query?: never;
@@ -14271,6 +14305,16 @@ export interface components {
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        AgriPricesResponseDto: {
+            /** @description Projection of the dataset agri-prices (see /v1/datasets/agri-prices) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        AgriProfitabilityResponseDto: {
+            /** @description Projection of the dataset agri-profitability (see /v1/datasets/agri-profitability) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         BuildCostResponseDto: {
             /** @description Projection of the dataset build-cost (see /v1/datasets/build-cost) */
             data: Record<string, never>;
@@ -18892,6 +18936,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OfeResponseDto"];
+                };
+            };
+        };
+    };
+    AgriController_prices: {
+        parameters: {
+            query?: {
+                /** @description Months of history per product, 1-240, default 36 */
+                months?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgriPricesResponseDto"];
+                };
+            };
+        };
+    };
+    AgriController_profitability: {
+        parameters: {
+            query?: {
+                /** @description Months of index and sector history, 1-240, default 36 */
+                months?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgriProfitabilityResponseDto"];
                 };
             };
         };

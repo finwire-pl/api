@@ -7232,6 +7232,72 @@
         ]
       }
     },
+    "/v1/agri/prices": {
+      "get": {
+        "operationId": "AgriController_prices",
+        "parameters": [
+          {
+            "name": "months",
+            "required": false,
+            "in": "query",
+            "description": "Months of history per product, 1-240, default 36",
+            "schema": {
+              "example": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgriPricesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Average procurement prices of farm products in Poland from Statistics Poland (GUS, monthly): wheat, rye, barley, oats, triticale, maize, potatoes (PLN per dt), cow milk (PLN per hl), pigs, cattle and poultry live weight (PLN per kg), with change on the month and on the year, the 120-month average and monthly history; price relations: how much product a farmer sells to buy one unit of fertiliser, feed, diesel, coal, herbicide or machinery.",
+        "tags": [
+          "Agriculture"
+        ]
+      }
+    },
+    "/v1/agri/profitability": {
+      "get": {
+        "operationId": "AgriController_profitability",
+        "parameters": [
+          {
+            "name": "months",
+            "required": false,
+            "in": "query",
+            "description": "Months of index and sector history, 1-240, default 36",
+            "schema": {
+              "example": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgriProfitabilityResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "finwire Farm Profitability Index (finwire_agri_profitability, monthly): how much fertiliser or feed a sold farm product buys compared with the average of the previous 120 months, by sector (cereals, pigs, milk, cattle, potatoes, poultry), weighted by the sectors share in the value of farm procurement (GUS); with sector history, weights, correlation with the GUS farm business climate survey and the GUS price scissors.",
+        "tags": [
+          "Agriculture"
+        ]
+      }
+    },
     "/v1/build-cost": {
       "get": {
         "operationId": "BuildCostController_get",
@@ -37190,6 +37256,38 @@
           "data": {
             "type": "object",
             "description": "Projection of the dataset ofe (see /v1/datasets/ofe)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "AgriPricesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset agri-prices (see /v1/datasets/agri-prices)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "AgriProfitabilityResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset agri-profitability (see /v1/datasets/agri-profitability)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"
