@@ -3,6 +3,17 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-09
+
+### Added
+
+- `GET /v1/fuel-yard/prices` - dataset `fuel-yard-prices`: typical price per tonne of wood pellets, eco-pea coal, coal (nut, pea, cobble, fines) and coke at Polish storage yards from the price comparison of cieplo.gov.pl, daily: Poland and 16 voivodeships with percentiles, number of offers and storage yards (`enough`; below the threshold prices are null), daily history for Poland (`days`, 1-400, default 90), filter `fuel`. Aggregates only.
+- `GET /v1/heat-price` - dataset `heat-price`: new finwire index `finwire_heat_price` (finwire Heat Price): cost of 1 kWh of heat from pellets, eco-pea coal, coal, gas, a heat pump and heating oil, ranked from the cheapest, with fuel prices, periods, sources, assumptions and daily history (`days`); also in `/v1/finwire-index/finwire_heat_price`.
+- MCP server 1.68.0: new tools `get_fuel_yard_prices` and `get_heat_price`.
+- Client: `fuelYardPrices()`, `heatPrice()`.
+- `GET /v1/lease-notice` - dataset `lease-notice`: last day of a flat lease in Poland after notice by the tenant (`party=najemca`: notice period from the contract, otherwise the statutory period of the Civil Code art. 688 or art. 673 § 2; fixed-term and occasional lease only in the cases written in the contract; defects that threaten health without notice) or the landlord (`party=wynajmujacy`, `landlordReason`: reasons and periods of the Tenants Protection Act art. 11, occasional lease art. 19d-19e); rent payment dates and rent to pay until the last day (`monthlyRent`), deposit return deadline, required form, warnings and the landlord reasons available for `kind`.
+- MCP server 1.69.0: new tool `calc_lease_notice`.
+
 ## 2026-12-06
 
 ### Added

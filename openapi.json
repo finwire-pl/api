@@ -7298,6 +7298,90 @@
         ]
       }
     },
+    "/v1/fuel-yard/prices": {
+      "get": {
+        "operationId": "FuelYardController_prices",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "description": "Days of history for Poland, 1-400, default 90",
+            "schema": {
+              "example": 90,
+              "type": "string"
+            }
+          },
+          {
+            "name": "fuel",
+            "required": false,
+            "in": "query",
+            "description": "One fuel; omit for all",
+            "schema": {
+              "enum": [
+                "pellet",
+                "ekogroszek",
+                "orzech",
+                "groszek",
+                "kostka",
+                "mial",
+                "koks"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuelYardPricesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Typical price per tonne of wood pellets, eco-pea coal (ekogroszek), coal (nut, pea, cobble, fines) and coke at Polish storage yards from the price comparison of cieplo.gov.pl, daily: typical (middle) price, percentiles and number of offers for Poland and 16 voivodeships, daily history since the first reading. Aggregates only, no storage yard names or addresses.",
+        "tags": [
+          "Energy"
+        ]
+      }
+    },
+    "/v1/heat-price": {
+      "get": {
+        "operationId": "FuelYardController_heatPrice",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "description": "Days of history, 1-400, default 90",
+            "schema": {
+              "example": 90,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeatPriceResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "finwire Heat Price (finwire_heat_price, daily): cost of 1 kWh of heat delivered in a Polish house from wood pellets, eco-pea coal, coal, natural gas, a heat pump and heating oil, from storage yard prices (cieplo.gov.pl), URE gas and electricity tariffs and the EU Weekly Oil Bulletin, after boiler efficiency or SCOP; ranking from the cheapest, assumptions and daily history. Headline value: wood pellets.",
+        "tags": [
+          "Energy"
+        ]
+      }
+    },
     "/v1/build-cost": {
       "get": {
         "operationId": "BuildCostController_get",
@@ -8146,6 +8230,137 @@
           }
         },
         "summary": "Limitation date of a debt (claim) in Poland under the Civil Code art. 117-125 and 554: period by type of claim, end on the last day of the calendar year, transitional rules of 2018, interruption by acknowledgment, lawsuit and enforcement, suspension by mediation, effect against a consumer; plus the last day to file a statement of opposition (sprzeciw) or objections (zarzuty) against a payment order (Code of Civil Procedure art. 480^2, Civil Code art. 115).",
+        "tags": [
+          "Calculators"
+        ]
+      }
+    },
+    "/v1/lease-notice": {
+      "get": {
+        "operationId": "LeaseNoticeController_get",
+        "parameters": [
+          {
+            "name": "monthlyRent",
+            "required": false,
+            "in": "query",
+            "description": "Monthly rent in PLN for the rent to pay until the end",
+            "schema": {
+              "example": 3200
+            }
+          },
+          {
+            "name": "landlordReason",
+            "required": false,
+            "in": "query",
+            "description": "Landlord: naruszenia, zaleglosci, podnajem, remont, niezamieszkiwanie, inny-lokal, wlasne-potrzeby-z-lokalem, wlasne-potrzeby, brak-lokalu-wskazanego; default naruszenia",
+            "schema": {
+              "example": "zaleglosci"
+            }
+          },
+          {
+            "name": "tenantReason",
+            "required": false,
+            "in": "query",
+            "description": "Tenant: zwykle (ordinary notice) or wady (defects that threaten health, without notice); default zwykle",
+            "schema": {
+              "example": "zwykle"
+            }
+          },
+          {
+            "name": "contractEnd",
+            "required": false,
+            "in": "query",
+            "description": "Fixed-term or occasional lease: day the contract ends, YYYY-MM-DD",
+            "schema": {
+              "example": "2027-06-30"
+            }
+          },
+          {
+            "name": "contractAllowsNotice",
+            "required": false,
+            "in": "query",
+            "description": "Fixed-term or occasional lease: the contract lists cases of notice (Civil Code art. 673 \u00a7 3), true or false; default false",
+            "schema": {
+              "example": false
+            }
+          },
+          {
+            "name": "contractEndOfMonth",
+            "required": false,
+            "in": "query",
+            "description": "The contract period ends at the end of a calendar month, true or false; default true",
+            "schema": {
+              "example": true
+            }
+          },
+          {
+            "name": "contractMonths",
+            "required": false,
+            "in": "query",
+            "description": "Notice period in the contract in months, 1-120; omit for the statutory period",
+            "schema": {
+              "example": 1
+            }
+          },
+          {
+            "name": "payDay",
+            "required": false,
+            "in": "query",
+            "description": "Day of the month the rent is due, 1-31; default from Civil Code art. 669 \u00a7 2",
+            "schema": {
+              "example": 10
+            }
+          },
+          {
+            "name": "rentFrequency",
+            "required": false,
+            "in": "query",
+            "description": "Rent paid miesiecznie (monthly), rzadziej (less often) or czesciej (more often); default miesiecznie",
+            "schema": {
+              "example": "miesiecznie"
+            }
+          },
+          {
+            "name": "served",
+            "required": false,
+            "in": "query",
+            "description": "Day the notice reached the other party, YYYY-MM-DD; default today",
+            "schema": {
+              "example": "2026-12-09"
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "description": "nieokreslony (indefinite period), okreslony (fixed term) or okazjonalny (occasional lease); default nieokreslony",
+            "schema": {
+              "example": "nieokreslony"
+            }
+          },
+          {
+            "name": "party",
+            "required": false,
+            "in": "query",
+            "description": "Who gives notice: najemca (tenant) or wynajmujacy (landlord); default najemca",
+            "schema": {
+              "example": "najemca"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaseNoticeResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Termination of a flat lease in Poland (wypowiedzenie umowy najmu): the last day of the lease after notice by the tenant (Civil Code art. 673, 688, 682; notice from the contract first) or by the landlord (only the reasons and periods of the Tenants Protection Act art. 11; occasional lease art. 19d-19e), monthly rent payments due until that day and the rent to pay, the deadline to return the deposit, the required form and the reasons the landlord may use for the kind of contract.",
         "tags": [
           "Calculators"
         ]
@@ -37298,6 +37513,38 @@
           "meta"
         ]
       },
+      "FuelYardPricesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset fuel-yard-prices (see /v1/datasets/fuel-yard-prices)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "HeatPriceResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset heat-price (see /v1/datasets/heat-price)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
       "BuildCostResponseDto": {
         "type": "object",
         "properties": {
@@ -37698,6 +37945,22 @@
           "data": {
             "type": "object",
             "description": "Projection of the dataset debt-limitation (see /v1/datasets/debt-limitation)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "LeaseNoticeResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset lease-notice (see /v1/datasets/lease-notice)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"

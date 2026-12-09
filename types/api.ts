@@ -3455,6 +3455,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/fuel-yard/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Typical price per tonne of wood pellets, eco-pea coal (ekogroszek), coal (nut, pea, cobble, fines) and coke at Polish storage yards from the price comparison of cieplo.gov.pl, daily: typical (middle) price, percentiles and number of offers for Poland and 16 voivodeships, daily history since the first reading. Aggregates only, no storage yard names or addresses. */
+        get: operations["FuelYardController_prices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/heat-price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** finwire Heat Price (finwire_heat_price, daily): cost of 1 kWh of heat delivered in a Polish house from wood pellets, eco-pea coal, coal, natural gas, a heat pump and heating oil, from storage yard prices (cieplo.gov.pl), URE gas and electricity tariffs and the EU Weekly Oil Bulletin, after boiler efficiency or SCOP; ranking from the cheapest, assumptions and daily history. Headline value: wood pellets. */
+        get: operations["FuelYardController_heatPrice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/build-cost": {
         parameters: {
             query?: never;
@@ -3634,6 +3668,23 @@ export interface paths {
         };
         /** Limitation date of a debt (claim) in Poland under the Civil Code art. 117-125 and 554: period by type of claim, end on the last day of the calendar year, transitional rules of 2018, interruption by acknowledgment, lawsuit and enforcement, suspension by mediation, effect against a consumer; plus the last day to file a statement of opposition (sprzeciw) or objections (zarzuty) against a payment order (Code of Civil Procedure art. 480^2, Civil Code art. 115). */
         get: operations["DebtLimitationController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lease-notice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Termination of a flat lease in Poland (wypowiedzenie umowy najmu): the last day of the lease after notice by the tenant (Civil Code art. 673, 688, 682; notice from the contract first) or by the landlord (only the reasons and periods of the Tenants Protection Act art. 11; occasional lease art. 19d-19e), monthly rent payments due until that day and the rent to pay, the deadline to return the deposit, the required form and the reasons the landlord may use for the kind of contract. */
+        get: operations["LeaseNoticeController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -14315,6 +14366,16 @@ export interface components {
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        FuelYardPricesResponseDto: {
+            /** @description Projection of the dataset fuel-yard-prices (see /v1/datasets/fuel-yard-prices) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        HeatPriceResponseDto: {
+            /** @description Projection of the dataset heat-price (see /v1/datasets/heat-price) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         BuildCostResponseDto: {
             /** @description Projection of the dataset build-cost (see /v1/datasets/build-cost) */
             data: Record<string, never>;
@@ -14481,6 +14542,11 @@ export interface components {
         };
         DebtLimitationResponseDto: {
             /** @description Projection of the dataset debt-limitation (see /v1/datasets/debt-limitation) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        LeaseNoticeResponseDto: {
+            /** @description Projection of the dataset lease-notice (see /v1/datasets/lease-notice) */
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
@@ -18984,6 +19050,52 @@ export interface operations {
             };
         };
     };
+    FuelYardController_prices: {
+        parameters: {
+            query?: {
+                /** @description Days of history for Poland, 1-400, default 90 */
+                days?: string;
+                /** @description One fuel; omit for all */
+                fuel?: "pellet" | "ekogroszek" | "orzech" | "groszek" | "kostka" | "mial" | "koks";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FuelYardPricesResponseDto"];
+                };
+            };
+        };
+    };
+    FuelYardController_heatPrice: {
+        parameters: {
+            query?: {
+                /** @description Days of history, 1-400, default 90 */
+                days?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeatPriceResponseDto"];
+                };
+            };
+        };
+    };
     BuildCostController_get: {
         parameters: {
             query?: {
@@ -19330,6 +19442,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DebtLimitationResponseDto"];
+                };
+            };
+        };
+    };
+    LeaseNoticeController_get: {
+        parameters: {
+            query?: {
+                /** @description Monthly rent in PLN for the rent to pay until the end */
+                monthlyRent?: unknown;
+                /** @description Landlord: naruszenia, zaleglosci, podnajem, remont, niezamieszkiwanie, inny-lokal, wlasne-potrzeby-z-lokalem, wlasne-potrzeby, brak-lokalu-wskazanego; default naruszenia */
+                landlordReason?: unknown;
+                /** @description Tenant: zwykle (ordinary notice) or wady (defects that threaten health, without notice); default zwykle */
+                tenantReason?: unknown;
+                /** @description Fixed-term or occasional lease: day the contract ends, YYYY-MM-DD */
+                contractEnd?: unknown;
+                /** @description Fixed-term or occasional lease: the contract lists cases of notice (Civil Code art. 673 § 3), true or false; default false */
+                contractAllowsNotice?: unknown;
+                /** @description The contract period ends at the end of a calendar month, true or false; default true */
+                contractEndOfMonth?: unknown;
+                /** @description Notice period in the contract in months, 1-120; omit for the statutory period */
+                contractMonths?: unknown;
+                /** @description Day of the month the rent is due, 1-31; default from Civil Code art. 669 § 2 */
+                payDay?: unknown;
+                /** @description Rent paid miesiecznie (monthly), rzadziej (less often) or czesciej (more often); default miesiecznie */
+                rentFrequency?: unknown;
+                /** @description Day the notice reached the other party, YYYY-MM-DD; default today */
+                served?: unknown;
+                /** @description nieokreslony (indefinite period), okreslony (fixed term) or okazjonalny (occasional lease); default nieokreslony */
+                kind?: unknown;
+                /** @description Who gives notice: najemca (tenant) or wynajmujacy (landlord); default najemca */
+                party?: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaseNoticeResponseDto"];
                 };
             };
         };
