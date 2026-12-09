@@ -7,6 +7,7 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
 ### Added
 
+- `GET /v1/gdp`: new fields `nominal` (nominal GDP of Poland in PLN million at current prices from GUS: latest year, previous year, latest quarter, the same quarter a year earlier, sum of the last four quarters, yearly and quarterly series) and `worldRank` (rank of the Polish economy in the world by GDP in US dollars from the World Bank World Development Indicators, CC BY 4.0: rank year, rank, number of economies, share of world GDP, top 10, neighbours in the ranking, latest Polish value). Both `null` without data.
 - `GET /v1/fuel-yard/prices` - dataset `fuel-yard-prices`: typical price per tonne of wood pellets, eco-pea coal, coal (nut, pea, cobble, fines) and coke at Polish storage yards from the price comparison of cieplo.gov.pl, daily: Poland and 16 voivodeships with percentiles, number of offers and storage yards (`enough`; below the threshold prices are null), daily history for Poland (`days`, 1-400, default 90), filter `fuel`. Aggregates only.
 - `GET /v1/heat-price` - dataset `heat-price`: new finwire index `finwire_heat_price` (finwire Heat Price): cost of 1 kWh of heat from pellets, eco-pea coal, coal, gas, a heat pump and heating oil, ranked from the cheapest, with fuel prices, periods, sources, assumptions and daily history (`days`); also in `/v1/finwire-index/finwire_heat_price`.
 - MCP server 1.68.0: new tools `get_fuel_yard_prices` and `get_heat_price`.
