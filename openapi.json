@@ -3237,6 +3237,28 @@
         ]
       }
     },
+    "/v1/forecasts/banks": {
+      "get": {
+        "operationId": "MacroController_bankForecasts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankForecastsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Forecasts of bank research departments for Poland (PKO Bank Polski, mBank, Bank Pekao, Erste Bank Polska): NBP reference rate at the end of the year, annual average CPI inflation, real GDP growth and EUR/PLN at the end of the year; median (only from the minimum number of banks), lowest and highest forecast and each bank value with the publication date and a link; forecasts older than maxAgeDays are dropped",
+        "tags": [
+          "Macro and prices"
+        ]
+      }
+    },
     "/v1/energy/regulated-prices": {
       "get": {
         "operationId": "MacroController_energyPrices",
@@ -5732,6 +5754,103 @@
           }
         },
         "summary": "Monthly social security (ZUS) of a sole proprietor: start relief (ulga na start), preferential and full scheme",
+        "tags": [
+          "Business in Poland"
+        ]
+      }
+    },
+    "/v1/business-poland/health-contribution": {
+      "get": {
+        "operationId": "BusinessPolandController_healthContribution",
+        "parameters": [
+          {
+            "name": "form",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "skala",
+                "liniowy",
+                "ryczalt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "revenue",
+            "required": true,
+            "in": "query",
+            "description": "Yearly business revenue PLN without VAT",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "costs",
+            "required": false,
+            "in": "query",
+            "description": "Yearly tax-deductible costs PLN (tax scale, flat tax)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "months",
+            "required": false,
+            "in": "query",
+            "description": "Months insured in the year, 1-12, default 12",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "zus",
+            "required": false,
+            "in": "query",
+            "description": "Social security scheme deducted from the base, default pelny",
+            "schema": {
+              "enum": [
+                "ulgaNaStart",
+                "preferencyjny",
+                "pelny"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sickness",
+            "required": false,
+            "in": "query",
+            "description": "Voluntary sickness insurance, default true",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paid",
+            "required": false,
+            "in": "query",
+            "description": "Health contributions paid for the contribution year PLN; omit for an estimate at even monthly revenue",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "description": "Year of the income settled; default the year of the nearest settlement deadline",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Yearly settlement of the health contribution (sk\u0142adka zdrowotna) of a sole proprietor: amount due on the tax scale, flat tax or lump-sum tax, paid, top-up or refund, deadline and the three forms compared",
         "tags": [
           "Business in Poland"
         ]
@@ -8856,7 +8975,19 @@
           },
           "citation": {
             "type": "string",
-            "example": "Source: finwire.pl (GUS), https://public-api.finwire.pl/datasets/cpi"
+            "example": "Source: finwire.pl (GUS), https://finwire.pl/inflacja",
+            "description": "Ready citation with a link to the finwire.pl page of the dataset (docsUrl when the dataset has no page)"
+          },
+          "citationHtml": {
+            "type": "string",
+            "example": "<a href=\"https://finwire.pl/inflacja\">CPI inflation (GUS), finwire.pl</a>",
+            "description": "The same citation as HTML, ready to paste on a web page: dataset title linking to its finwire.pl page"
+          },
+          "portalPage": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://finwire.pl/inflacja",
+            "description": "finwire.pl page with the full table and chart; null = dataset without a page"
           },
           "docsUrl": {
             "type": "string",
@@ -8871,6 +9002,8 @@
           "asOf",
           "fetchedAt",
           "citation",
+          "citationHtml",
+          "portalPage",
           "docsUrl"
         ]
       },
@@ -26871,6 +27004,180 @@
           "meta"
         ]
       },
+      "BankForecastBankDto": {
+        "type": "object",
+        "properties": {
+          "bank": {
+            "type": "string",
+            "nullable": true,
+            "example": "PKO Bank Polski"
+          },
+          "publication": {
+            "type": "string",
+            "nullable": true,
+            "example": "Makro Nawigator"
+          },
+          "value": {
+            "type": "number",
+            "nullable": true,
+            "example": 3.75
+          },
+          "publishedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10"
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Link to the bank publication"
+          }
+        },
+        "required": [
+          "bank",
+          "publication",
+          "value",
+          "publishedOn",
+          "url"
+        ]
+      },
+      "BankForecastDto": {
+        "type": "object",
+        "properties": {
+          "variable": {
+            "type": "string",
+            "enum": [
+              "ref_rate_eoy",
+              "cpi_avg",
+              "gdp_growth",
+              "eurpln_eoy"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "example": "NBP reference rate at the end of the year"
+          },
+          "unit": {
+            "type": "string",
+            "example": "%",
+            "enum": [
+              "%",
+              "PLN"
+            ]
+          },
+          "year": {
+            "type": "number",
+            "nullable": true,
+            "example": 2027
+          },
+          "banks": {
+            "type": "number",
+            "nullable": true,
+            "description": "Number of banks with a current forecast"
+          },
+          "median": {
+            "type": "number",
+            "nullable": true,
+            "description": "Median of bank forecasts"
+          },
+          "min": {
+            "type": "number",
+            "nullable": true
+          },
+          "max": {
+            "type": "number",
+            "nullable": true
+          },
+          "byBank": {
+            "description": "Bank forecasts, lowest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankForecastBankDto"
+            }
+          }
+        },
+        "required": [
+          "variable",
+          "label",
+          "unit",
+          "year",
+          "banks",
+          "median",
+          "min",
+          "max",
+          "byBank"
+        ]
+      },
+      "BankForecastsDataDto": {
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10",
+            "description": "Latest publication date in the panel"
+          },
+          "oldestPublication": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-13"
+          },
+          "maxAgeDays": {
+            "type": "number",
+            "nullable": true,
+            "example": 90,
+            "description": "Forecasts from older publications are dropped"
+          },
+          "minBanksForMedian": {
+            "type": "number",
+            "nullable": true,
+            "example": 3,
+            "description": "Median shown only from this number of banks"
+          },
+          "banks": {
+            "type": "number",
+            "nullable": true,
+            "description": "Banks with at least one current forecast"
+          },
+          "forecasts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankForecastDto"
+            }
+          },
+          "sources": {
+            "description": "Bank research publications tracked: bank, publication, url",
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          }
+        },
+        "required": [
+          "asOf",
+          "oldestPublication",
+          "maxAgeDays",
+          "minBanksForMedian",
+          "banks",
+          "forecasts",
+          "sources"
+        ]
+      },
+      "BankForecastsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BankForecastsDataDto"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
       "EnergyUnitDto": {
         "type": "object",
         "properties": {
@@ -35439,6 +35746,11 @@
           "citation": {
             "type": "string",
             "description": "Ready-to-paste attribution with id and method version"
+          },
+          "citationHtml": {
+            "type": "string",
+            "example": "<a href=\"https://finwire.pl/wskaznik-rynku-kredytow\">Wska\u017anik rynku kredyt\u00f3w hipotecznych finwire</a> (finwire_credit_market_index), finwire.pl, CC BY 4.0",
+            "description": "Attribution as HTML: index name linking to its finwire.pl page"
           }
         },
         "required": [
@@ -35467,7 +35779,8 @@
           "ref",
           "pageUrl",
           "methodologyUrl",
-          "citation"
+          "citation",
+          "citationHtml"
         ]
       },
       "FinwireIndexListDataDto": {
@@ -35712,6 +36025,11 @@
             "type": "string",
             "description": "Ready-to-paste attribution with id and method version"
           },
+          "citationHtml": {
+            "type": "string",
+            "example": "<a href=\"https://finwire.pl/wskaznik-rynku-kredytow\">Wska\u017anik rynku kredyt\u00f3w hipotecznych finwire</a> (finwire_credit_market_index), finwire.pl, CC BY 4.0",
+            "description": "Attribution as HTML: index name linking to its finwire.pl page"
+          },
           "requestedId": {
             "type": "string",
             "example": "credit-market-index",
@@ -35755,6 +36073,7 @@
           "pageUrl",
           "methodologyUrl",
           "citation",
+          "citationHtml",
           "requestedId",
           "history",
           "license"

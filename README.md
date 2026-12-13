@@ -298,6 +298,7 @@ Tools (all read-only, each with `outputSchema`):
 - Unemployment in the EU: `get_eu_unemployment` (Eurostat monthly unemployment rate, total and under 25, rank of Poland since 2010, `finwire_eu_youth_unemployment_ratio`)
 - Living conditions in the EU: `get_eu_living_conditions` (Eurostat EU-SILC: own home with and without a mortgage, renting, people who cannot face an unexpected expense, median household income per person in 27 EU countries, `finwire_eu_mortgaged_owners`, `finwire_eu_household_income_gap`)
 - Forecasts for Poland: `get_poland_forecasts` (European Commission, OECD, NBP and Finwire Nowcast: GDP, inflation, unemployment, deficit and debt for this and next year, previous edition, errors of past forecasts, `finwire_forecast_accuracy`)
+- Bank forecasts: `get_bank_forecasts` (research departments of PKO BP, mBank, Pekao and Erste: NBP rate at the end of the year, CPI inflation, GDP and EUR/PLN, median and spread with a link to each publication)
 - Poland against the world: `get_world_comparison` (BIS and OECD: central bank rates and the place of the NBP rate `finwire_policy_rate_rank`, real house prices, price to income and rent, credit gap, Finwire Housecast `finwire_housing_valuation_gap`)
 - Poland vs OECD: `get_oecd_comparison` (OECD Pensions at a Glance replacement rates and retirement ages, Taxing Wages tax wedge, also countries outside the EU, `finwire_oecd_pension_gap`, `finwire_oecd_tax_wedge_gap`)
 - Tourism in municipalities: `get_tourism_pressure` (GUS BDL: bed places per 1000 residents and the municipality ranking, nights and tourists per county and province, bed occupancy by month, `finwire_tourism_pressure`)
@@ -359,16 +360,20 @@ Every response uses the same envelope. Values below are illustrative - call the 
     "license": "Public NBP / GPW Benchmark data - attribution required.",
     "asOf": "2026-10-14",
     "fetchedAt": "2026-10-15T08:00:00.000Z",
-    "citation": "Source: finwire.pl (NBP, GPW Benchmark), https://public-api.finwire.pl/datasets/interest-rates",
+    "citation": "Source: finwire.pl (NBP, GPW Benchmark), https://finwire.pl/stopy-procentowe",
+    "citationHtml": "<a href=\"https://finwire.pl/stopy-procentowe\">Interest rates: NBP policy rates, finwire.pl</a>",
+    "portalPage": "https://finwire.pl/stopy-procentowe",
     "docsUrl": "https://public-api.finwire.pl/datasets/interest-rates"
   }
 }
 ```
 
 - `meta.asOf` - the date of the data at the source (not the time of your request).
-- `meta.citation` - a ready-to-use attribution string with a link. Use it as is.
+- `meta.citation` - a ready-to-use attribution string with a link to the finwire.pl page of the dataset. Use it as is.
+- `meta.citationHtml` - the same attribution as HTML, ready to paste on a web page (link to the finwire.pl page).
+- `meta.portalPage` - the finwire.pl page with the full table and chart (`null` for a dataset without a page).
 
-**How to cite:** `Source: finwire.pl (<primary source>), https://public-api.finwire.pl/datasets/<dataset-id>`
+**How to cite:** `Source: finwire.pl (<primary source>), <meta.portalPage>`; on a web page paste `meta.citationHtml`.
 
 | Code | Meaning |
 |---|---|

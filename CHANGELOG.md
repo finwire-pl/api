@@ -3,6 +3,19 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-13
+
+### Added
+
+- `GET /v1/business-poland/health-contribution` - dataset `health-contribution`: yearly health contribution settlement of a sole proprietor in Poland on the tax scale, flat tax and lump-sum tax: contribution due, top-up or refund, deadline and comparison of the three forms.
+- `GET /v1/forecasts/banks` - dataset `bank-forecasts`: point forecasts of Polish bank research departments (NBP rate at the end of the year, CPI inflation, GDP, EUR/PLN) with median, spread, publication date and link to each publication.
+- `meta.citationHtml` and `meta.portalPage` in every `/v1` response; `citationHtml` in `/v1/finwire-index/{id}`. Client: optional `citationHtml` and `portalPage` in `ResponseMeta`.
+- MCP server 1.70.0: new tools `calc_health_contribution` and `get_bank_forecasts`; `citation_html` in the results of data, business and macro tools.
+
+### Changed
+
+- `meta.citation` points to the finwire.pl dataset page instead of the API documentation page. The field type is unchanged.
+
 ## 2026-12-09
 
 ### Added

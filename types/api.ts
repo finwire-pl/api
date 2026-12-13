@@ -1789,6 +1789,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/forecasts/banks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Forecasts of bank research departments for Poland (PKO Bank Polski, mBank, Bank Pekao, Erste Bank Polska): NBP reference rate at the end of the year, annual average CPI inflation, real GDP growth and EUR/PLN at the end of the year; median (only from the minimum number of banks), lowest and highest forecast and each bank value with the publication date and a link; forecasts older than maxAgeDays are dropped */
+        get: operations["MacroController_bankForecasts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/energy/regulated-prices": {
         parameters: {
             query?: never;
@@ -2928,6 +2945,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business-poland/health-contribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Yearly settlement of the health contribution (składka zdrowotna) of a sole proprietor: amount due on the tax scale, flat tax or lump-sum tax, paid, top-up or refund, deadline and the three forms compared */
+        get: operations["BusinessPolandController_healthContribution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business-poland/topics": {
         parameters: {
             query?: never;
@@ -3812,8 +3846,21 @@ export interface components {
             asOf: string | null;
             /** @example 2026-06-06T08:00:00.000Z */
             fetchedAt: string;
-            /** @example Source: finwire.pl (GUS), https://public-api.finwire.pl/datasets/cpi */
+            /**
+             * @description Ready citation with a link to the finwire.pl page of the dataset (docsUrl when the dataset has no page)
+             * @example Source: finwire.pl (GUS), https://finwire.pl/inflacja
+             */
             citation: string;
+            /**
+             * @description The same citation as HTML, ready to paste on a web page: dataset title linking to its finwire.pl page
+             * @example <a href="https://finwire.pl/inflacja">CPI inflation (GUS), finwire.pl</a>
+             */
+            citationHtml: string;
+            /**
+             * @description finwire.pl page with the full table and chart; null = dataset without a page
+             * @example https://finwire.pl/inflacja
+             */
+            portalPage: string | null;
             /** @example https://public-api.finwire.pl/datasets/cpi */
             docsUrl: string;
         };
@@ -10406,6 +10453,67 @@ export interface components {
             data: components["schemas"]["PolandForecastsDataDto"];
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        BankForecastBankDto: {
+            /** @example PKO Bank Polski */
+            bank: string | null;
+            /** @example Makro Nawigator */
+            publication: string | null;
+            /** @example 3.75 */
+            value: number | null;
+            /** @example 2026-12-10 */
+            publishedOn: string | null;
+            /** @description Link to the bank publication */
+            url: string | null;
+        };
+        BankForecastDto: {
+            /** @enum {string} */
+            variable: "ref_rate_eoy" | "cpi_avg" | "gdp_growth" | "eurpln_eoy";
+            /** @example NBP reference rate at the end of the year */
+            label: string;
+            /**
+             * @example %
+             * @enum {string}
+             */
+            unit: "%" | "PLN";
+            /** @example 2027 */
+            year: number | null;
+            /** @description Number of banks with a current forecast */
+            banks: number | null;
+            /** @description Median of bank forecasts */
+            median: number | null;
+            min: number | null;
+            max: number | null;
+            /** @description Bank forecasts, lowest first */
+            byBank: components["schemas"]["BankForecastBankDto"][];
+        };
+        BankForecastsDataDto: {
+            /**
+             * @description Latest publication date in the panel
+             * @example 2026-12-10
+             */
+            asOf: string | null;
+            /** @example 2026-11-13 */
+            oldestPublication: string | null;
+            /**
+             * @description Forecasts from older publications are dropped
+             * @example 90
+             */
+            maxAgeDays: number | null;
+            /**
+             * @description Median shown only from this number of banks
+             * @example 3
+             */
+            minBanksForMedian: number | null;
+            /** @description Banks with at least one current forecast */
+            banks: number | null;
+            forecasts: components["schemas"]["BankForecastDto"][];
+            /** @description Bank research publications tracked: bank, publication, url */
+            sources: unknown[][];
+        };
+        BankForecastsResponseDto: {
+            data: components["schemas"]["BankForecastsDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         EnergyUnitDto: {
             /** @example PLN per kWh, net of VAT (electricity: also net of excise) */
             energy: string;
@@ -13631,6 +13739,11 @@ export interface components {
             methodologyUrl: string | null;
             /** @description Ready-to-paste attribution with id and method version */
             citation: string;
+            /**
+             * @description Attribution as HTML: index name linking to its finwire.pl page
+             * @example <a href="https://finwire.pl/wskaznik-rynku-kredytow">Wskaźnik rynku kredytów hipotecznych finwire</a> (finwire_credit_market_index), finwire.pl, CC BY 4.0
+             */
+            citationHtml: string;
         };
         FinwireIndexListDataDto: {
             generatedAt: string | null;
@@ -13721,6 +13834,11 @@ export interface components {
             methodologyUrl: string | null;
             /** @description Ready-to-paste attribution with id and method version */
             citation: string;
+            /**
+             * @description Attribution as HTML: index name linking to its finwire.pl page
+             * @example <a href="https://finwire.pl/wskaznik-rynku-kredytow">Wskaźnik rynku kredytów hipotecznych finwire</a> (finwire_credit_market_index), finwire.pl, CC BY 4.0
+             */
+            citationHtml: string;
             /**
              * @description The id or alias used in the request
              * @example credit-market-index
@@ -16790,6 +16908,25 @@ export interface operations {
             };
         };
     };
+    MacroController_bankForecasts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankForecastsResponseDto"];
+                };
+            };
+        };
+    };
     MacroController_energyPrices: {
         parameters: {
             query?: {
@@ -18281,6 +18418,39 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Tax year, default current */
+                year?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BusinessPolandController_healthContribution: {
+        parameters: {
+            query: {
+                form: "skala" | "liniowy" | "ryczalt";
+                /** @description Yearly business revenue PLN without VAT */
+                revenue: string;
+                /** @description Yearly tax-deductible costs PLN (tax scale, flat tax) */
+                costs?: string;
+                /** @description Months insured in the year, 1-12, default 12 */
+                months?: string;
+                /** @description Social security scheme deducted from the base, default pelny */
+                zus?: "ulgaNaStart" | "preferencyjny" | "pelny";
+                /** @description Voluntary sickness insurance, default true */
+                sickness?: string;
+                /** @description Health contributions paid for the contribution year PLN; omit for an estimate at even monthly revenue */
+                paid?: string;
+                /** @description Year of the income settled; default the year of the nearest settlement deadline */
                 year?: string;
             };
             header?: never;
