@@ -11,6 +11,10 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 - MCP server 1.71.0: new tool `search_articles`.
 - A2A agent (protocol 1.0, JSON-RPC): `POST /a2a` (`SendMessage`; `message/send` for A2A 0.3 clients) and the Agent Card at `/.well-known/agent-card.json`. Text searches articles and datasets; a data part `{"tool": "<name>", "arguments": {...}}` runs one MCP tool.
 - CORS: `POST` allowed from any origin on `/mcp` and `/a2a` (browser agents and WebMCP).
+- New finwire index `finwire_fxcast_sek_3m` (Finwire FXcast: Swedish krona range in 3 months) in `/v1/currencies/forecast` (`indexId` of SEK) and `/v1/finwire-index/finwire_fxcast_sek_3m`; portal page `https://finwire.pl/prognoza-kursu-korony-szwedzkiej`.
+- MCP server 1.71.1: `get_currency_forecast` without `currency` lists SEK next to EUR, USD, GBP, CHF and NOK and links the SEK page.
+- `GET /v1/gold/forecast` - dataset `gold-forecast`: finwire gold price forecast in PLN per gram of gold, 1000 fineness (Finwire Goldcast): gold in USD per ounce times the Finwire FXcast USD/PLN rate, 50% and 80% ranges for the next NBP price, 1 week, 1, 3, 6 and 12 months (only horizons that passed the backtest accuracy gate), split of the change into gold in USD and the dollar rate, market valuation (forward gold price x FXcast) for every horizon with its backtest error, World Bank Commodity Markets Outlook annual gold and silver forecasts with the previous edition, the latest monthly silver price. New finwire index `finwire_goldcast_3m`, also in `/v1/finwire-index/finwire_goldcast_3m`. Client: `goldForecast()`.
+- MCP server 1.72.0: new tool `get_gold_forecast`.
 
 ## 2026-12-13
 

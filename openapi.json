@@ -7362,6 +7362,38 @@
         ]
       }
     },
+    "/v1/gold/forecast": {
+      "get": {
+        "operationId": "GoldForecastController_get",
+        "parameters": [
+          {
+            "name": "horizon",
+            "required": false,
+            "in": "query",
+            "description": "One of 1d, 1w, 1m, 3m, 6m, 12m; default all",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoldForecastResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "finwire forecast of the NBP gold price in PLN per gram (finwire_goldcast_3m) from the latest NBP gold price: gold in USD per ounce times the Finwire FXcast USD/PLN rate, 50% and 80% ranges for the next NBP price, 1 week, 1, 3, 6 and 12 months (only horizons that passed the backtest accuracy gate), split of the change into gold in USD and the dollar rate, market valuation (forward gold price x FXcast) for every horizon with its backtest error, World Bank annual gold and silver forecasts with the previous edition, the latest monthly silver price and the next NBP price, Fed and RPP dates. A model range, not investment advice.",
+        "tags": [
+          "FX"
+        ]
+      }
+    },
     "/v1/ofe": {
       "get": {
         "operationId": "OfeController_get",
@@ -37910,6 +37942,22 @@
           "data": {
             "type": "object",
             "description": "Projection of the dataset oil-forecasts (see /v1/datasets/oil-forecasts)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "GoldForecastResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset gold-forecast (see /v1/datasets/gold-forecast)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"

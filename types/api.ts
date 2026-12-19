@@ -3455,6 +3455,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/gold/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** finwire forecast of the NBP gold price in PLN per gram (finwire_goldcast_3m) from the latest NBP gold price: gold in USD per ounce times the Finwire FXcast USD/PLN rate, 50% and 80% ranges for the next NBP price, 1 week, 1, 3, 6 and 12 months (only horizons that passed the backtest accuracy gate), split of the change into gold in USD and the dollar rate, market valuation (forward gold price x FXcast) for every horizon with its backtest error, World Bank annual gold and silver forecasts with the previous edition, the latest monthly silver price and the next NBP price, Fed and RPP dates. A model range, not investment advice. */
+        get: operations["GoldForecastController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ofe": {
         parameters: {
             query?: never;
@@ -14515,6 +14532,11 @@ export interface components {
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        GoldForecastResponseDto: {
+            /** @description Projection of the dataset gold-forecast (see /v1/datasets/gold-forecast) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         OfeResponseDto: {
             /** @description Projection of the dataset ofe (see /v1/datasets/ofe) */
             data: Record<string, never>;
@@ -19220,6 +19242,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OilForecastsResponseDto"];
+                };
+            };
+        };
+    };
+    GoldForecastController_get: {
+        parameters: {
+            query?: {
+                /** @description One of 1d, 1w, 1m, 3m, 6m, 12m; default all */
+                horizon?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoldForecastResponseDto"];
                 };
             };
         };
