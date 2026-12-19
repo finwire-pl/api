@@ -3,6 +3,15 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-19
+
+### Added
+
+- `GET /v1/articles/search` - dataset `articles`: full-text search over finwire.pl articles (`q`, 2-120 characters; `limit`, 1-20, default 5) with title, link, publication time, category, lead and up to 2 text fragments with the matched words; spelling fix in `corrected` when the query has no results.
+- MCP server 1.71.0: new tool `search_articles`.
+- A2A agent (protocol 1.0, JSON-RPC): `POST /a2a` (`SendMessage`; `message/send` for A2A 0.3 clients) and the Agent Card at `/.well-known/agent-card.json`. Text searches articles and datasets; a data part `{"tool": "<name>", "arguments": {...}}` runs one MCP tool.
+- CORS: `POST` allowed from any origin on `/mcp` and `/a2a` (browser agents and WebMCP).
+
 ## 2026-12-13
 
 ### Added

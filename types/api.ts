@@ -2690,6 +2690,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/articles/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search finwire.pl articles by words in the title, tags, lead and text; newer articles rank higher at equal relevance */
+        get: operations["ArticlesController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/credit-judgments": {
         parameters: {
             query?: never;
@@ -14220,6 +14237,35 @@ export interface components {
             data: components["schemas"]["TaxRulingsDataDto"];
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        ArticleSearchItemDto: {
+            /** @example WIBOR w dół: o ile spadnie rata kredytu hipotecznego */
+            title: string;
+            /** @example https://finwire.pl/artykuly/wibor-w-dol-rata-kredytu */
+            url: string;
+            /** @example 2026-12-18T09:30:00.000Z */
+            publishedAt: string | null;
+            /** @example kredyty */
+            category: string | null;
+            /** @description Lead of the article */
+            excerpt: string | null;
+            /** @description Up to 2 fragments of the text with the query words in ** */
+            snippet: string | null;
+            /** @example 6 */
+            readingTimeMin: number | null;
+        };
+        ArticleSearchDataDto: {
+            /** @example kredyt hipoteczny WIBOR */
+            query: string | null;
+            /** @description Query after a spelling fix, when the original had no results */
+            corrected: string | null;
+            /** @example 5 */
+            count: number;
+            articles: components["schemas"]["ArticleSearchItemDto"][];
+        };
+        ArticleSearchResponseDto: {
+            data: components["schemas"]["ArticleSearchDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         CreditJudgmentsCategoryDto: {
             /** @example chf */
             id: string;
@@ -18070,6 +18116,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaxRulingsResponseDto"];
+                };
+            };
+        };
+    };
+    ArticlesController_search: {
+        parameters: {
+            query: {
+                /** @description Query, 2-120 characters, Polish words work best */
+                q: string;
+                /** @description Articles to return, 1-20 (default 5) */
+                limit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleSearchResponseDto"];
                 };
             };
         };

@@ -5048,6 +5048,49 @@
         ]
       }
     },
+    "/v1/articles/search": {
+      "get": {
+        "operationId": "ArticlesController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "Query, 2-120 characters, Polish words work best",
+            "schema": {
+              "example": "kredyt hipoteczny WIBOR",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Articles to return, 1-20 (default 5)",
+            "schema": {
+              "example": 5,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleSearchResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Search finwire.pl articles by words in the title, tags, lead and text; newer articles rank higher at equal relevance",
+        "tags": [
+          "Articles"
+        ]
+      }
+    },
     "/v1/credit-judgments": {
       "get": {
         "operationId": "CreditJudgmentsController_judgments",
@@ -36993,6 +37036,99 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/TaxRulingsDataDto"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ArticleSearchItemDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "WIBOR w d\u00f3\u0142: o ile spadnie rata kredytu hipotecznego"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://finwire.pl/artykuly/wibor-w-dol-rata-kredytu"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-18T09:30:00.000Z"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "example": "kredyty"
+          },
+          "excerpt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Lead of the article"
+          },
+          "snippet": {
+            "type": "string",
+            "nullable": true,
+            "description": "Up to 2 fragments of the text with the query words in **"
+          },
+          "readingTimeMin": {
+            "type": "number",
+            "nullable": true,
+            "example": 6
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "publishedAt",
+          "category",
+          "excerpt",
+          "snippet",
+          "readingTimeMin"
+        ]
+      },
+      "ArticleSearchDataDto": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "nullable": true,
+            "example": "kredyt hipoteczny WIBOR"
+          },
+          "corrected": {
+            "type": "string",
+            "nullable": true,
+            "description": "Query after a spelling fix, when the original had no results"
+          },
+          "count": {
+            "type": "number",
+            "example": 5
+          },
+          "articles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArticleSearchItemDto"
+            }
+          }
+        },
+        "required": [
+          "query",
+          "corrected",
+          "count",
+          "articles"
+        ]
+      },
+      "ArticleSearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ArticleSearchDataDto"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"
