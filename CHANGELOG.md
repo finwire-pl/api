@@ -3,6 +3,12 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-20
+
+### Changed
+
+- MCP server 1.72.1: server description "Poland's financial data hub: live rates, FX, housing prices, credit, legal limits and macro data." (MCP server card, AI catalog, `server.json`). Tools and responses unchanged.
+
 ## 2026-12-19
 
 ### Added

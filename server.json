@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "pl.finwire/data",
   "title": "finwire.pl - Polish financial data",
-  "description": "Live Polish rates, FX, housing prices, rents, credit market, legal limits and macro data.",
-  "version": "1.72.0",
+  "description": "Poland's financial data hub: live rates, FX, housing prices, credit, legal limits and macro data.",
+  "version": "1.72.1",
   "websiteUrl": "https://finwire.pl/mcp",
   "repository": {
     "url": "https://github.com/finwire-pl/api",
