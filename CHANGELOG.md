@@ -9,6 +9,10 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
 - `GET /v1/legal-changes/president-vetoes` - dataset `bills-president-vetoes`: acts vetoed by the current President of Poland since the start of the term (title, print, initiator, day the Sejm passed the act, day of the veto, outcome in the Sejm: `overridden`, `upheld`, `pending`, with the override vote), summary of decisions since the start of the term (signed, vetoed, referred to the Constitutional Tribunal, share of vetoes, vetoes overridden) and decisions month by month; `finance=true` keeps only vetoed acts on personal finance topics. Portal page `https://finwire.pl/ustawy/zawetowane`.
 - MCP server 1.73.0: new tool `get_president_vetoes`.
+- `GET /v1/forecasts/scoreboard` - dataset `forecast-scoreboard`: track record of finwire forecasts saved before the result (exchange rates, gold, inflation, RPP decisions, deposit rates, fuel): settled forecasts and hits of the 80% range by model and horizon, forecasts waiting for a result, backtest coverage as a separate field, the latest results and misses; optional `predictor`.
+- MCP server 1.74.0: new tool `get_forecast_scoreboard`.
+- `GET /v1/legal-changes/president-desk`: each awaiting act has `forecast` (Finwire Lexcast): 80% ranges for the day of the President's decision, publication in the Journal of Laws and entry into force, with the result of the test on past acts; the constitutional deadline stays in `deadline`. `GET /v1/forecasts/scoreboard` accepts `predictor=lexcast` (unit: days from issue).
+- MCP server 1.75.0: `get_bills_awaiting_president` gives the prediction next to the deadline.
 
 ## 2026-12-20
 

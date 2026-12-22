@@ -3489,6 +3489,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/forecasts/scoreboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Track record of finwire forecasts saved before the result: number of settled forecasts and hits of the 80% range by model and horizon (exchange rates, gold, inflation, RPP decisions, deposit rates, fuel), forecasts waiting for a result, coverage in the backtest as a separate field, the latest results and the latest misses. */
+        get: operations["ForecastScoreboardController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ofe": {
         parameters: {
             query?: never;
@@ -11199,7 +11216,64 @@ export interface components {
             data: components["schemas"]["LegalChangesDataDto"];
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        BillForecastDatesDto: {
+            /**
+             * @description Start of the 80% range
+             * @example 2026-12-10
+             */
+            low80: string | null;
+            /**
+             * @description Median of the range
+             * @example 2026-12-17
+             */
+            point: string | null;
+            /**
+             * @description End of the 80% range
+             * @example 2026-12-21
+             */
+            high80: string | null;
+        };
+        BillForecastEntryDto: {
+            /**
+             * @description Start of the 80% range
+             * @example 2026-12-10
+             */
+            low80: string | null;
+            /**
+             * @description Median of the range
+             * @example 2026-12-17
+             */
+            point: string | null;
+            /**
+             * @description End of the 80% range
+             * @example 2026-12-21
+             */
+            high80: string | null;
+            /** @description true = the date is written in the act, not a result of the model */
+            dateSetInAct: boolean;
+        };
+        BillForecastBacktestDto: {
+            /** @description Past acts in the test */
+            acts: number | null;
+            /** @description Share of past dates inside the 80% range, % */
+            insideRangePct: number | null;
+        };
+        BillForecastDto: {
+            /** @example Finwire Lexcast */
+            model: string | null;
+            /** @description Day the forecast was issued */
+            issuedOn: string | null;
+            /** @description Day of the decision (signature, veto or referral), not which decision */
+            presidentDecision: components["schemas"]["BillForecastDatesDto"] | null;
+            /** @description Publication in the Journal of Laws, if the act is signed */
+            publication: components["schemas"]["BillForecastDatesDto"] | null;
+            /** @description Entry into force from the final provision of the act */
+            entryIntoForce: components["schemas"]["BillForecastEntryDto"] | null;
+            backtest: components["schemas"]["BillForecastBacktestDto"] | null;
+        };
         PresidentDeskAwaitingDto: {
+            /** @description finwire prediction from the pace of earlier acts; the statutory date is in deadline. null = the stage did not pass the accuracy gate */
+            forecast: components["schemas"]["BillForecastDto"] | null;
             /**
              * @description Sejm term
              * @example 10
@@ -14665,6 +14739,11 @@ export interface components {
         };
         GoldForecastResponseDto: {
             /** @description Projection of the dataset gold-forecast (see /v1/datasets/gold-forecast) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        ForecastScoreboardResponseDto: {
+            /** @description Projection of the dataset forecast-scoreboard (see /v1/datasets/forecast-scoreboard) */
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
@@ -19417,6 +19496,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoldForecastResponseDto"];
+                };
+            };
+        };
+    };
+    ForecastScoreboardController_get: {
+        parameters: {
+            query?: {
+                /** @description One of fxcast, goldcast, nowcast, depocast, fuelcast, lexcast; default all */
+                predictor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastScoreboardResponseDto"];
                 };
             };
         };

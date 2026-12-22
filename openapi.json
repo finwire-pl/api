@@ -7427,6 +7427,38 @@
         ]
       }
     },
+    "/v1/forecasts/scoreboard": {
+      "get": {
+        "operationId": "ForecastScoreboardController_get",
+        "parameters": [
+          {
+            "name": "predictor",
+            "required": false,
+            "in": "query",
+            "description": "One of fxcast, goldcast, nowcast, depocast, fuelcast, lexcast; default all",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastScoreboardResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Track record of finwire forecasts saved before the result: number of settled forecasts and hits of the 80% range by model and horizon (exchange rates, gold, inflation, RPP decisions, deposit rates, fuel), forecasts waiting for a result, coverage in the backtest as a separate field, the latest results and the latest misses.",
+        "tags": [
+          "Macro"
+        ]
+      }
+    },
     "/v1/ofe": {
       "get": {
         "operationId": "OfeController_get",
@@ -28896,9 +28928,161 @@
           "meta"
         ]
       },
+      "BillForecastDatesDto": {
+        "type": "object",
+        "properties": {
+          "low80": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10",
+            "description": "Start of the 80% range"
+          },
+          "point": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-17",
+            "description": "Median of the range"
+          },
+          "high80": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-21",
+            "description": "End of the 80% range"
+          }
+        },
+        "required": [
+          "low80",
+          "point",
+          "high80"
+        ]
+      },
+      "BillForecastEntryDto": {
+        "type": "object",
+        "properties": {
+          "low80": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10",
+            "description": "Start of the 80% range"
+          },
+          "point": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-17",
+            "description": "Median of the range"
+          },
+          "high80": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-21",
+            "description": "End of the 80% range"
+          },
+          "dateSetInAct": {
+            "type": "boolean",
+            "description": "true = the date is written in the act, not a result of the model"
+          }
+        },
+        "required": [
+          "low80",
+          "point",
+          "high80",
+          "dateSetInAct"
+        ]
+      },
+      "BillForecastBacktestDto": {
+        "type": "object",
+        "properties": {
+          "acts": {
+            "type": "number",
+            "nullable": true,
+            "description": "Past acts in the test"
+          },
+          "insideRangePct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Share of past dates inside the 80% range, %"
+          }
+        },
+        "required": [
+          "acts",
+          "insideRangePct"
+        ]
+      },
+      "BillForecastDto": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "nullable": true,
+            "example": "Finwire Lexcast"
+          },
+          "issuedOn": {
+            "type": "string",
+            "nullable": true,
+            "description": "Day the forecast was issued"
+          },
+          "presidentDecision": {
+            "nullable": true,
+            "description": "Day of the decision (signature, veto or referral), not which decision",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BillForecastDatesDto"
+              }
+            ]
+          },
+          "publication": {
+            "nullable": true,
+            "description": "Publication in the Journal of Laws, if the act is signed",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BillForecastDatesDto"
+              }
+            ]
+          },
+          "entryIntoForce": {
+            "nullable": true,
+            "description": "Entry into force from the final provision of the act",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BillForecastEntryDto"
+              }
+            ]
+          },
+          "backtest": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BillForecastBacktestDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "issuedOn",
+          "presidentDecision",
+          "publication",
+          "entryIntoForce",
+          "backtest"
+        ]
+      },
       "PresidentDeskAwaitingDto": {
         "type": "object",
         "properties": {
+          "forecast": {
+            "nullable": true,
+            "description": "finwire prediction from the pace of earlier acts; the statutory date is in deadline. null = the stage did not pass the accuracy gate",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BillForecastDto"
+              }
+            ]
+          },
           "term": {
             "type": "number",
             "nullable": true,
@@ -28967,6 +29151,7 @@
           }
         },
         "required": [
+          "forecast",
           "term",
           "print",
           "title",
@@ -38332,6 +38517,22 @@
           "data": {
             "type": "object",
             "description": "Projection of the dataset gold-forecast (see /v1/datasets/gold-forecast)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ForecastScoreboardResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset forecast-scoreboard (see /v1/datasets/forecast-scoreboard)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"
