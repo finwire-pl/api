@@ -3,6 +3,13 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-22
+
+### Added
+
+- `GET /v1/legal-changes/president-vetoes` - dataset `bills-president-vetoes`: acts vetoed by the current President of Poland since the start of the term (title, print, initiator, day the Sejm passed the act, day of the veto, outcome in the Sejm: `overridden`, `upheld`, `pending`, with the override vote), summary of decisions since the start of the term (signed, vetoed, referred to the Constitutional Tribunal, share of vetoes, vetoes overridden) and decisions month by month; `finance=true` keeps only vetoed acts on personal finance topics. Portal page `https://finwire.pl/ustawy/zawetowane`.
+- MCP server 1.73.0: new tool `get_president_vetoes`.
+
 ## 2026-12-20
 
 ### Changed

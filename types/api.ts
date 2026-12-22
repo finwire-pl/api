@@ -1925,6 +1925,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/legal-changes/president-vetoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Acts vetoed by the current President of Poland since the start of the term (art. 122 ust. 5 of the Constitution): title, initiator, day the Sejm passed the act, day of the veto and the outcome in the Sejm (veto overridden by 3/5 of votes, upheld, or no vote yet); summary of decisions since the start of the term (signed, vetoed, referred to the Constitutional Tribunal, share of vetoes) and decisions month by month */
+        get: operations["LegalController_presidentVetoes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/legal-changes/process/{term}/{number}": {
         parameters: {
             query?: never;
@@ -11269,6 +11286,120 @@ export interface components {
             data: components["schemas"]["PresidentDeskDataDto"];
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        PresidentVetoesPresidentDto: {
+            /** @example Karol Nawrocki */
+            name: string | null;
+            /**
+             * @description Day the President took office (oath before the National Assembly)
+             * @example 2025-08-06
+             */
+            termFrom: string | null;
+            /** @description Start of the next term, when known */
+            termTo: string | null;
+        };
+        PresidentVetoesSummaryDto: {
+            /** @description Acts with the first decision of the President in the term; null while decisionsComplete is false */
+            decided: number | null;
+            /** @description null while decisionsComplete is false */
+            signed: number | null;
+            vetoed: number | null;
+            /** @description Referrals to the Constitutional Tribunal before signing */
+            tribunal: number | null;
+            /**
+             * @description Vetoes as % of decisions; null while decisionsComplete is false
+             * @example 12.5
+             */
+            vetoSharePct: number | null;
+            /** @description Vetoes overridden by the Sejm (act passed again by 3/5) */
+            overridden: number | null;
+            /** @description Vetoes upheld (override vote failed or the process closed) */
+            upheld: number | null;
+            /** @description Vetoes without a vote in the Sejm yet */
+            pending: number | null;
+            /** @description Vetoed acts on personal finance topics */
+            financeVetoed: number | null;
+        };
+        PresidentVetoesMonthDto: {
+            /** @example 2025-08 */
+            month: string | null;
+            signed: number | null;
+            vetoed: number | null;
+            tribunal: number | null;
+        };
+        PresidentVetoOverrideVoteDto: {
+            /** @example 2025-12-05 */
+            date: string | null;
+            yes: number | null;
+            no: number | null;
+            abstain: number | null;
+            /** @description Votes required (3/5 of those voting) */
+            majorityVotes: number | null;
+            /** @description true = act passed again, veto overridden */
+            passed: boolean | null;
+        };
+        PresidentVetoItemDto: {
+            /** @example 10 */
+            term: number | null;
+            /**
+             * @description Sejm print number of the bill
+             * @example 1492
+             */
+            print: string | null;
+            /** @description Act title (Polish) */
+            title: string | null;
+            /**
+             * @description Initiator: government, deputies, citizens, committee, Senate, President
+             * @enum {string|null}
+             */
+            initiator: "rzadowy" | "poselski" | "obywatelski" | "komisyjny" | "senacki" | "prezydencki" | "inny" | null;
+            /**
+             * @description Day the Sejm passed the act (third reading)
+             * @example 2025-08-05
+             */
+            passedAt: string | null;
+            /** @example 2025-08-25 */
+            vetoDate: string | null;
+            /** @description Sejm print with the motion for reconsideration */
+            vetoPrint: string | null;
+            /**
+             * @description Outcome in the Sejm after the veto
+             * @enum {string|null}
+             */
+            outcome: "overridden" | "upheld" | "pending" | null;
+            outcomeDate: string | null;
+            /** @description Sejm vote on passing the act again */
+            overrideVote: components["schemas"]["PresidentVetoOverrideVoteDto"] | null;
+            finance: boolean;
+            /** @description Announcement of the Chancellery of the President, when known */
+            sourceUrl: string | null;
+            sejmUrl: string | null;
+            /** @description finwire.pl page of the act, when there is one */
+            pageUrl: string | null;
+        };
+        PresidentVetoesDataDto: {
+            president: components["schemas"]["PresidentVetoesPresidentDto"];
+            /**
+             * @description Day (Poland) the summary is counted to
+             * @example 2026-12-22
+             */
+            asOf: string | null;
+            /** @description Last read of the Sejm data, ISO 8601 */
+            checkedAt: string | null;
+            lastDecisionDate: string | null;
+            lastVetoDate: string | null;
+            /** @description false while some acts of the term still lack Sejm process data: signed, decided and vetoSharePct are then null */
+            decisionsComplete: boolean;
+            legalBasis: string;
+            summary: components["schemas"]["PresidentVetoesSummaryDto"];
+            /** @description Decisions month by month since the start of the term */
+            monthly: components["schemas"]["PresidentVetoesMonthDto"][];
+            /** @description Vetoed acts, newest veto first */
+            items: components["schemas"]["PresidentVetoItemDto"][];
+        };
+        PresidentVetoesResponseDto: {
+            data: components["schemas"]["PresidentVetoesDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         LegalProcessDetailDto: {
             /**
              * @description Sejm term
@@ -17142,6 +17273,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PresidentDeskResponseDto"];
+                };
+            };
+        };
+    };
+    LegalController_presidentVetoes: {
+        parameters: {
+            query?: {
+                /** @description true = only vetoed acts on personal finance topics; the summary always covers all acts */
+                finance?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresidentVetoesResponseDto"];
                 };
             };
         };

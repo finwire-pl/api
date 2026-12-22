@@ -3479,6 +3479,39 @@
         ]
       }
     },
+    "/v1/legal-changes/president-vetoes": {
+      "get": {
+        "operationId": "LegalController_presidentVetoes",
+        "parameters": [
+          {
+            "name": "finance",
+            "required": false,
+            "in": "query",
+            "description": "true = only vetoed acts on personal finance topics; the summary always covers all acts",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresidentVetoesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Acts vetoed by the current President of Poland since the start of the term (art. 122 ust. 5 of the Constitution): title, initiator, day the Sejm passed the act, day of the veto and the outcome in the Sejm (veto overridden by 3/5 of votes, upheld, or no vote yet); summary of decisions since the start of the term (signed, vetoed, referred to the Constitutional Tribunal, share of vetoes) and decisions month by month",
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
     "/v1/legal-changes/process/{term}/{number}": {
       "get": {
         "operationId": "LegalController_process",
@@ -29074,6 +29107,347 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/PresidentDeskDataDto"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PresidentVetoesPresidentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Karol Nawrocki"
+          },
+          "termFrom": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-08-06",
+            "description": "Day the President took office (oath before the National Assembly)"
+          },
+          "termTo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Start of the next term, when known"
+          }
+        },
+        "required": [
+          "name",
+          "termFrom",
+          "termTo"
+        ]
+      },
+      "PresidentVetoesSummaryDto": {
+        "type": "object",
+        "properties": {
+          "decided": {
+            "type": "number",
+            "nullable": true,
+            "description": "Acts with the first decision of the President in the term; null while decisionsComplete is false"
+          },
+          "signed": {
+            "type": "number",
+            "nullable": true,
+            "description": "null while decisionsComplete is false"
+          },
+          "vetoed": {
+            "type": "number",
+            "nullable": true
+          },
+          "tribunal": {
+            "type": "number",
+            "nullable": true,
+            "description": "Referrals to the Constitutional Tribunal before signing"
+          },
+          "vetoSharePct": {
+            "type": "number",
+            "nullable": true,
+            "example": 12.5,
+            "description": "Vetoes as % of decisions; null while decisionsComplete is false"
+          },
+          "overridden": {
+            "type": "number",
+            "nullable": true,
+            "description": "Vetoes overridden by the Sejm (act passed again by 3/5)"
+          },
+          "upheld": {
+            "type": "number",
+            "nullable": true,
+            "description": "Vetoes upheld (override vote failed or the process closed)"
+          },
+          "pending": {
+            "type": "number",
+            "nullable": true,
+            "description": "Vetoes without a vote in the Sejm yet"
+          },
+          "financeVetoed": {
+            "type": "number",
+            "nullable": true,
+            "description": "Vetoed acts on personal finance topics"
+          }
+        },
+        "required": [
+          "decided",
+          "signed",
+          "vetoed",
+          "tribunal",
+          "vetoSharePct",
+          "overridden",
+          "upheld",
+          "pending",
+          "financeVetoed"
+        ]
+      },
+      "PresidentVetoesMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-08"
+          },
+          "signed": {
+            "type": "number",
+            "nullable": true
+          },
+          "vetoed": {
+            "type": "number",
+            "nullable": true
+          },
+          "tribunal": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "month",
+          "signed",
+          "vetoed",
+          "tribunal"
+        ]
+      },
+      "PresidentVetoOverrideVoteDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-12-05"
+          },
+          "yes": {
+            "type": "number",
+            "nullable": true
+          },
+          "no": {
+            "type": "number",
+            "nullable": true
+          },
+          "abstain": {
+            "type": "number",
+            "nullable": true
+          },
+          "majorityVotes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Votes required (3/5 of those voting)"
+          },
+          "passed": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "true = act passed again, veto overridden"
+          }
+        },
+        "required": [
+          "date",
+          "yes",
+          "no",
+          "abstain",
+          "majorityVotes",
+          "passed"
+        ]
+      },
+      "PresidentVetoItemDto": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "number",
+            "nullable": true,
+            "example": 10
+          },
+          "print": {
+            "type": "string",
+            "nullable": true,
+            "example": "1492",
+            "description": "Sejm print number of the bill"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "Act title (Polish)"
+          },
+          "initiator": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "rzadowy",
+              "poselski",
+              "obywatelski",
+              "komisyjny",
+              "senacki",
+              "prezydencki",
+              "inny"
+            ],
+            "description": "Initiator: government, deputies, citizens, committee, Senate, President"
+          },
+          "passedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-08-05",
+            "description": "Day the Sejm passed the act (third reading)"
+          },
+          "vetoDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-08-25"
+          },
+          "vetoPrint": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sejm print with the motion for reconsideration"
+          },
+          "outcome": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "overridden",
+              "upheld",
+              "pending"
+            ],
+            "description": "Outcome in the Sejm after the veto"
+          },
+          "outcomeDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "overrideVote": {
+            "nullable": true,
+            "description": "Sejm vote on passing the act again",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PresidentVetoOverrideVoteDto"
+              }
+            ]
+          },
+          "finance": {
+            "type": "boolean"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Announcement of the Chancellery of the President, when known"
+          },
+          "sejmUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "finwire.pl page of the act, when there is one"
+          }
+        },
+        "required": [
+          "term",
+          "print",
+          "title",
+          "initiator",
+          "passedAt",
+          "vetoDate",
+          "vetoPrint",
+          "outcome",
+          "outcomeDate",
+          "overrideVote",
+          "finance",
+          "sourceUrl",
+          "sejmUrl",
+          "pageUrl"
+        ]
+      },
+      "PresidentVetoesDataDto": {
+        "type": "object",
+        "properties": {
+          "president": {
+            "$ref": "#/components/schemas/PresidentVetoesPresidentDto"
+          },
+          "asOf": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-22",
+            "description": "Day (Poland) the summary is counted to"
+          },
+          "checkedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Last read of the Sejm data, ISO 8601"
+          },
+          "lastDecisionDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastVetoDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "decisionsComplete": {
+            "type": "boolean",
+            "description": "false while some acts of the term still lack Sejm process data: signed, decided and vetoSharePct are then null"
+          },
+          "legalBasis": {
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PresidentVetoesSummaryDto"
+          },
+          "monthly": {
+            "description": "Decisions month by month since the start of the term",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PresidentVetoesMonthDto"
+            }
+          },
+          "items": {
+            "description": "Vetoed acts, newest veto first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PresidentVetoItemDto"
+            }
+          }
+        },
+        "required": [
+          "president",
+          "asOf",
+          "checkedAt",
+          "lastDecisionDate",
+          "lastVetoDate",
+          "decisionsComplete",
+          "legalBasis",
+          "summary",
+          "monthly",
+          "items"
+        ]
+      },
+      "PresidentVetoesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PresidentVetoesDataDto"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"
