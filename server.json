@@ -3,7 +3,7 @@
   "name": "pl.finwire/data",
   "title": "finwire.pl - Polish financial data",
   "description": "Poland's financial data hub: live rates, FX, housing prices, credit, legal limits and macro data.",
-  "version": "1.75.0",
+  "version": "1.76.0",
   "websiteUrl": "https://finwire.pl/mcp",
   "repository": {
     "url": "https://github.com/finwire-pl/api",

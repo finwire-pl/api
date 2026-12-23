@@ -1381,6 +1381,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/collective-dismissals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collective dismissals in Poland by month (GUS): employers and employees covered by notifications at the end of the month, new notifications, dismissals carried out, 12-month balance, history since 2018, and the thresholds, deadlines and severance pay from the act on collective dismissals. A count, not a forecast of unemployment */
+        get: operations["MacroController_collectiveDismissals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/consumer-bankruptcies": {
         parameters: {
             query?: never;
@@ -3411,7 +3428,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** finwire exchange rate forecast against PLN for 12 currencies from the latest NBP table A: point, forward rate from the central bank rate difference, 50% and 80% ranges for the next table, 1 week, 1, 3, 6 and 12 months (only horizons that passed the backtest accuracy gate), 10-year backtest accuracy and accuracy of resolved forecasts frozen on the day they were made (finwire_fxcast_eur_3m, finwire_fxcast_usd_3m, finwire_fxcast_gbp_3m, finwire_fxcast_chf_3m, finwire_fxcast_nok_3m). A model range, not investment advice. With currency: also the NBP mid rate month by month (monthly) and the latest rate against the last 12 months of NBP fixings (yearPosition; for EUR the index finwire_eur_12m_percentile). */
+        /** finwire exchange rate forecast against PLN for 12 currencies from the latest NBP table A: point, forward rate from the central bank rate difference, 50% and 80% ranges for the next table, 1 week, 1, 3, 6 and 12 months (only horizons that passed the backtest accuracy gate), 10-year backtest accuracy and accuracy of resolved forecasts frozen on the day they were made (finwire_fxcast_eur_3m, finwire_fxcast_usd_3m, finwire_fxcast_gbp_3m, finwire_fxcast_chf_3m, finwire_fxcast_nok_3m, finwire_fxcast_sek_3m, finwire_fxcast_czk_3m, finwire_fxcast_jpy_3m, finwire_fxcast_huf_3m). nextTable: estimate of the next NBP table A from the ECB euro reference rates published around 16:00 CET (cross rates through the euro are own calculations), with its mean error next to the error of no change; estimate is null from 11:45 Europe/Warsaw on the day of the table until the next ECB rates. All values are per 1 unit of currency (nbpUnit = 100 for HUF and JPY in NBP tables). A model range, not investment advice. With currency: also the NBP mid rate month by month (monthly) and the latest rate against the last 12 months of NBP fixings (yearPosition; for EUR the index finwire_eur_12m_percentile) and the forecast path (path): 50% and 80% ranges day by day up to 1 month, at the end of each following month, and how often the rate ended higher or lower in past periods of the same length. */
         get: operations["CurrencyForecastController_get"];
         put?: never;
         post?: never;
@@ -3489,6 +3506,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/energy/power-forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** finwire forecast of the Polish wholesale electricity price RCE (PSE) for the days after the last published day, up to 7 days ahead (Finwire Powercast): daily mean with an 80% range, hourly profile and the cheapest 3 hours in a row, error in the test on past data next to the 7-day mean and the last published day, settled forecasts. Only days ahead that beat both references. A model estimate in PLN per MWh net of VAT and excise, not a household tariff. */
+        get: operations["PowerForecastController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/metals/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Monthly average copper and aluminium price in USD per tonne (World Bank Pink Sheet, CC BY 4.0) and in PLN per kg at the monthly average NBP rate: latest month, changes, typical range of changes over 1, 3, 6 and 12 months from history, World Bank annual forecasts and monthly history. Not a daily quote. */
+        get: operations["MetalsController_prices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/scrap-prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Average price of copper, aluminium and steel scrap in Polish imports and exports, PLN per kg, monthly (Eurostat Comext value / mass at the monthly average NBP EUR rate), with the finwire estimate for months not yet published (finwire_zlomcast_copper; copper and aluminium, only when the backtest beats the latest published price). Wholesale price at the border, not a scrap yard price list. */
+        get: operations["MetalsController_scrap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/forecasts/scoreboard": {
         parameters: {
             query?: never;
@@ -3532,6 +3600,23 @@ export interface paths {
         };
         /** Average procurement prices of farm products in Poland from Statistics Poland (GUS, monthly): wheat, rye, barley, oats, triticale, maize, potatoes (PLN per dt), cow milk (PLN per hl), pigs, cattle and poultry live weight (PLN per kg), with change on the month and on the year, the 120-month average and monthly history; price relations: how much product a farmer sells to buy one unit of fertiliser, feed, diesel, coal, herbicide or machinery. */
         get: operations["AgriController_prices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/agri/weekly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekly average purchase prices of farm products in Poland, net of VAT (Ministry of Agriculture and Rural Development, ZSRIR market bulletins): slaughter pigs, cattle, cereals, rapeseed. Without the parameter series: the latest week of every series with the change on the week and on the year and prices by region. With series: weekly history, the typical price change after 4 and 12 weeks and, for pig_live, the Finwire Agrocast forecast (8 weeks: point and range, 12 weeks: range only) with its backtest. */
+        get: operations["AgriController_weekly"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4781,7 +4866,7 @@ export interface components {
                 [key: string]: unknown;
             } | null;
             /**
-             * @description Building a house without a building permit in Poland (Construction Law, art. 29-30): smallHouseMaxFootprintM2 and smallHouseMaxStoreys = detached single-family house built for the investor's own housing needs that needs only a notification and may start on delivery (no site manager required), any detached house with its impact zone within the plot = notification with design and objectionDays for the authority, otherwise building permit decided within permitDecisionDays; recreation cabins up to recreationSmallMaxM2 (or up to recreationMaxM2 within span and cantilever limits, one per recreationPlotM2PerBuilding of plot) on a notification with sketches; completionObjectionDays after the completion notice; setback = minimum distances from the plot boundary usable in the transition period until transitionUntil (null after it)
+             * @description Building a house without a building permit in Poland (Construction Law, art. 29-30): smallHouseMaxFootprintM2 and smallHouseMaxStoreys = detached single-family house built for the investor's own housing needs that needs only a notification and may start on delivery (no site manager required), any detached house with its impact zone within the plot = notification with design and objectionDays for the authority, otherwise building permit decided within permitDecisionDays; recreation cabins up to recreationSmallMaxM2 (or up to recreationMaxM2 within span and cantilever limits, one per recreationPlotM2PerBuilding of plot) on a notification with sketches; completionObjectionDays after the completion notice; setback = minimum distances from the plot boundary under the technical regulation in force (basis), narrowPlotSquareM = side of the square that does not fit on a plot where a single-family house may stand closer; transitionUntil = last day a design may follow the previous regulation (art. 102a), null after it
              * @example {
              *       "smallHouseMaxFootprintM2": 70,
              *       "smallHouseMaxStoreys": 2,
@@ -4792,6 +4877,7 @@ export interface components {
              *         "windowWallM": 4,
              *         "blankWallM": 3,
              *         "reducedM": 1.5,
+             *         "narrowPlotSquareM": 16,
              *         "transitionUntil": "2028-03-20"
              *       }
              *     }
@@ -7672,6 +7758,11 @@ export interface components {
              * @example 2026-11-14
              */
             nextRelease: string | null;
+            /**
+             * @description After this date the reading is late: the publisher normally releases the next period by then (period end + usual publication delay of the source). Null for daily rates and prices.
+             * @example 2026-11-14
+             */
+            staleAfter: string | null;
             /** @example GUS, wskaźniki cen towarów i usług konsumpcyjnych */
             source: string;
             sourceUrl: string | null;
@@ -9032,6 +9123,68 @@ export interface components {
         };
         FamilyBenefitsResponseDto: {
             data: components["schemas"]["FamilyBenefitsDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        CollectiveDismissalsReadingDto: {
+            /** @example 2026-10 */
+            period: string | null;
+            /**
+             * @description Employers (GUS: zakłady)
+             * @example 204
+             */
+            employers: number | null;
+            /** @example 25600 */
+            employees: number | null;
+            /** @description Of which the public sector; null = not given by GUS */
+            employeesPublicSector: number | null;
+            /** @description false = rounded to 100, true = exact */
+            exact: boolean;
+        };
+        CollectiveDismissalsMonthDto: {
+            /** @example 2026-09 */
+            period: string | null;
+            stockEmployers: number | null;
+            stockEmployees: number | null;
+            announcedEmployers: number | null;
+            announcedEmployees: number | null;
+            dismissedEmployees: number | null;
+            exact: boolean;
+        };
+        CollectiveDismissalsDataDto: {
+            /** @example 2026-10 */
+            asOf: string | null;
+            /** @example 2018-01 */
+            firstPeriod: string | null;
+            updatedAt: string | null;
+            dataChangedAt: string | null;
+            publisher: string | null;
+            source: string | null;
+            sourceUrl: string | null;
+            /** @description Units */
+            units: Record<string, never>;
+            /** @description Notifications in force at the end of the month */
+            stock: components["schemas"]["CollectiveDismissalsReadingDto"] | null;
+            stockPrevious: components["schemas"]["CollectiveDismissalsReadingDto"] | null;
+            stockYearAgo: components["schemas"]["CollectiveDismissalsReadingDto"] | null;
+            /** @description New notifications in the month */
+            announced: components["schemas"]["CollectiveDismissalsReadingDto"] | null;
+            announcedPrevious: components["schemas"]["CollectiveDismissalsReadingDto"] | null;
+            announcedYearAgo: components["schemas"]["CollectiveDismissalsReadingDto"] | null;
+            /** @description Employees dismissed collectively in the latest month of the quarterly table */
+            dismissed: Record<string, never> | null;
+            /** @description Announced and carried-out dismissals in the same 12 months */
+            balance12Months: Record<string, never> | null;
+            stockHighest: components["schemas"]["CollectiveDismissalsReadingDto"] | null;
+            stockLowest: components["schemas"]["CollectiveDismissalsReadingDto"] | null;
+            /** @description Full years only */
+            years: unknown[][];
+            /** @description Thresholds, deadlines and severance pay from the act on collective dismissals */
+            rules: Record<string, never>;
+            /** @description Months; null = not published by GUS */
+            history: components["schemas"]["CollectiveDismissalsMonthDto"][];
+        };
+        CollectiveDismissalsResponseDto: {
+            data: components["schemas"]["CollectiveDismissalsDataDto"];
             meta: components["schemas"]["ResponseMetaDto"];
         };
         ConsumerBankruptcyMonthDto: {
@@ -14742,6 +14895,21 @@ export interface components {
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        PowerForecastResponseDto: {
+            /** @description Projection of the dataset power-forecast (see /v1/datasets/power-forecast) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        MetalPricesResponseDto: {
+            /** @description Projection of the dataset metal-prices (see /v1/datasets/metal-prices) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        ScrapPricesResponseDto: {
+            /** @description Projection of the dataset scrap-prices (see /v1/datasets/scrap-prices) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         ForecastScoreboardResponseDto: {
             /** @description Projection of the dataset forecast-scoreboard (see /v1/datasets/forecast-scoreboard) */
             data: Record<string, never>;
@@ -14754,6 +14922,11 @@ export interface components {
         };
         AgriPricesResponseDto: {
             /** @description Projection of the dataset agri-prices (see /v1/datasets/agri-prices) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        AgriWeeklyResponseDto: {
+            /** @description Projection of the dataset agri-weekly (see /v1/datasets/agri-weekly) */
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
@@ -16660,6 +16833,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamilyBenefitsResponseDto"];
+                };
+            };
+        };
+    };
+    MacroController_collectiveDismissals: {
+        parameters: {
+            query?: {
+                /** @description Last N months of history, 1-400, default all */
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectiveDismissalsResponseDto"];
                 };
             };
         };
@@ -19500,10 +19695,77 @@ export interface operations {
             };
         };
     };
+    PowerForecastController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PowerForecastResponseDto"];
+                };
+            };
+        };
+    };
+    MetalsController_prices: {
+        parameters: {
+            query?: {
+                /** @description Months of history, 1-400, default 24 */
+                months?: string;
+                /** @description One metal; omit for both */
+                metal?: "copper" | "aluminum";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetalPricesResponseDto"];
+                };
+            };
+        };
+    };
+    MetalsController_scrap: {
+        parameters: {
+            query?: {
+                /** @description Months of history, 1-400, default 24 */
+                months?: string;
+                /** @description One metal; omit for all */
+                metal?: "copper" | "aluminum" | "steel";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScrapPricesResponseDto"];
+                };
+            };
+        };
+    };
     ForecastScoreboardController_get: {
         parameters: {
             query?: {
-                /** @description One of fxcast, goldcast, nowcast, depocast, fuelcast, lexcast; default all */
+                /** @description One of fxcast, goldcast, powercast, agrocast, nowcast, depocast, fuelcast, lexcast; default all */
                 predictor?: string;
             };
             header?: never;
@@ -19562,6 +19824,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgriPricesResponseDto"];
+                };
+            };
+        };
+    };
+    AgriController_weekly: {
+        parameters: {
+            query?: {
+                /** @description One series with history; omit for the latest week of all series */
+                series?: "pig_live" | "pig_carcass" | "pig_carcass_s" | "pig_carcass_e" | "pig_carcass_u" | "wheat_consumption" | "wheat_feed" | "rye_consumption" | "rye_feed" | "barley_consumption" | "barley_feed" | "barley_malting" | "triticale_feed" | "maize_dry" | "maize_wet" | "oats_consumption" | "oats_feed" | "rapeseed" | "rapeseed_meal" | "rapeseed_oil_refined" | "rapeseed_oil_crude" | "cattle_live" | "bulls_live" | "cows_live" | "heifers_live" | "cattle_carcass" | "bulls_carcass" | "cows_carcass" | "heifers_carcass";
+                /** @description Weeks of history (only with series), 1-800, default 104 */
+                weeks?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgriWeeklyResponseDto"];
                 };
             };
         };

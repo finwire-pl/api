@@ -3,6 +3,24 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-23
+
+### Added
+
+- `GET /v1/agri/weekly` - weekly purchase prices of wheat, rapeseed, pigs, cattle and other products in Poland (Ministry of Agriculture, ZSRIR), with the typical range of price changes and the Finwire Agrocast forecast of the pig price for 8 weeks.
+- `GET /v1/metals/prices` - monthly prices of copper and aluminium in USD per tonne and PLN per kg (World Bank, NBP), with the typical range of price changes and the World Bank forecast.
+- `GET /v1/scrap-prices` - average prices of copper, aluminium and steel scrap in Poland's foreign trade (Eurostat Comext), with the finwire estimate for the months not published yet. These are wholesale prices at the border, not scrapyard prices.
+- `GET /v1/energy/power-forecast` - Finwire Powercast: forecast of the average daily electricity market price (RCE) for the days after the last published prices, with 80% ranges and the test on past data.
+- `GET /v1/collective-dismissals` - collective redundancies in Poland by month (Statistics Poland): announced, workplaces, people dismissed.
+- `GET /v1/currencies/forecast`: new currencies CZK, JPY and HUF, and `nextTable` - estimate of the next NBP mid rate from the ECB reference rates.
+- `GET /v1/forecasts/scoreboard` accepts `predictor=agrocast` and `predictor=powercast`.
+- `GET /v1/macro/indicators`: new field `staleAfter` - date after which the reading is late (period end + usual publication delay of the source). MCP `freshness` uses it, so quarterly Eurostat series (house prices, government debt) are no longer marked `stale` before Eurostat's normal release.
+- MCP server 1.76.0: new tools `get_agri_weekly_prices`, `get_metal_prices`, `get_scrap_prices`, `get_power_price_forecast`, `get_collective_dismissals`.
+
+### Changed
+
+- **Breaking** `GET /v1/legal-limits`: `buildingPermit.setback` follows the new technical conditions regulation of 20 November 2026 (in force from 2026-12-01). Field `narrowPlotMaxWidthM` is replaced by `narrowPlotSquareM` (side of the square that does not fit on the plot). `setback` stays after the art. 102a transition period; `transitionUntil` is `null` after it.
+
 ## 2026-12-22
 
 ### Added
@@ -13,6 +31,7 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 - MCP server 1.74.0: new tool `get_forecast_scoreboard`.
 - `GET /v1/legal-changes/president-desk`: each awaiting act has `forecast` (Finwire Lexcast): 80% ranges for the day of the President's decision, publication in the Journal of Laws and entry into force, with the result of the test on past acts; the constitutional deadline stays in `deadline`. `GET /v1/forecasts/scoreboard` accepts `predictor=lexcast` (unit: days from issue).
 - MCP server 1.75.0: `get_bills_awaiting_president` gives the prediction next to the deadline.
+- `GET /v1/currencies/forecast?currency=`: each currency has `path` - 50% and 80% ranges around the latest NBP mid rate day by day (`daily`, working days up to 1 month) and at the end of each following month (`monthly`, up to the longest published horizon), with the forward rate, and `direction`: the share of past periods of 1 week, 1 month and 3 months that ended with a higher or lower rate, with the median rise and fall. The MCP tool `get_currency_forecast` returns the same fields for one currency.
 
 ## 2026-12-20
 
