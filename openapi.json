@@ -5114,6 +5114,82 @@
         ]
       }
     },
+    "/v1/tax-rulings/answer": {
+      "post": {
+        "operationId": "TaxRulingsController_answer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaxQuestionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxRulingAnswerResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Question about Polish taxes in your own words (Polish) -> similar individual tax rulings of KIS with links to EUREKA; for common questions also rulings good and bad for the taxpayer, each with the fact that decided in it and a short quote; with a description of the case also the probability that KIS agrees. The question is not stored.",
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
+    "/v1/tax-rulings/agreement": {
+      "get": {
+        "operationId": "TaxRulingsController_agreement",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxRulingAgreementResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How often KIS agrees with the applicant in individual tax rulings: agreed, refused and partly agreed cases by tax and in total, with the period",
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
+    "/v1/tax-rulings/exam": {
+      "get": {
+        "operationId": "TaxRulingsController_exam",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxRulingExamResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Weekly public test of the finwire forecast of KIS rulings: forecasts saved without knowledge of the outcome, from a model trained only on earlier rulings, compared with four simple rules",
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
     "/v1/articles/search": {
       "get": {
         "operationId": "ArticlesController_search",
@@ -7479,6 +7555,161 @@
         "summary": "finwire forecast of the Polish wholesale electricity price RCE (PSE) for the days after the last published day, up to 7 days ahead (Finwire Powercast): daily mean with an 80% range, hourly profile and the cheapest 3 hours in a row, error in the test on past data next to the 7-day mean and the last published day, settled forecasts. Only days ahead that beat both references. A model estimate in PLN per MWh net of VAT and excise, not a household tariff.",
         "tags": [
           "Series"
+        ]
+      }
+    },
+    "/v1/tenders": {
+      "get": {
+        "operationId": "TendersController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "open (default) = most room for a new firm, solo = highest probability of a single bid",
+            "schema": {
+              "enum": [
+                "open",
+                "solo",
+                "deadline",
+                "newest"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "deadlineFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027-01-15"
+            }
+          },
+          {
+            "name": "minProbability",
+            "required": false,
+            "in": "query",
+            "description": "Lowest probability of a single bid, 0-1",
+            "schema": {
+              "example": 0.5
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "works",
+                "supplies",
+                "services"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "province",
+            "required": false,
+            "in": "query",
+            "description": "TERYT code of the province, 2 digits",
+            "schema": {
+              "example": "14"
+            }
+          },
+          {
+            "name": "cpv",
+            "required": false,
+            "in": "query",
+            "description": "Beginning of the CPV code, 2-8 digits",
+            "schema": {
+              "example": "4523"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Words in the title, buyer or city (2-100 characters)",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TendersResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Open Polish public tenders from the national bulletin (BZP), before the submission deadline, with the probability that exactly one bid arrives, the market average and the last winner of a similar tender of the buyer",
+        "tags": [
+          "Market"
+        ]
+      }
+    },
+    "/v1/tenders/scoreboard": {
+      "get": {
+        "operationId": "TendersController_scoreboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TendersResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How the tender forecasts did: single-bid share in the top 10% of the model next to a simple rule and the market average, live results separate from the test on past data",
+        "tags": [
+          "Market"
+        ]
+      }
+    },
+    "/v1/tenders/{id}": {
+      "get": {
+        "operationId": "TendersController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Notice id from the list",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TendersResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One tender: forecast (each lot), similar past awards of the buyer, frequent winners, reasons and the result after it is announced",
+        "tags": [
+          "Market"
         ]
       }
     },
@@ -38124,6 +38355,740 @@
           "meta"
         ]
       },
+      "TaxQuestionBodyDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 1000,
+            "example": "Jestem programist\u0105, czy mog\u0119 wrzuci\u0107 TV w koszty",
+            "description": "Question in Polish, in your own words"
+          },
+          "facts": {
+            "type": "string",
+            "maxLength": 12000,
+            "description": "Facts of the case (Polish). With position: the answer has the probability that KIS agrees"
+          },
+          "position": {
+            "type": "string",
+            "maxLength": 12000,
+            "description": "Your own position (Polish), for example \"Uwa\u017cam, \u017ce telewizor jest kosztem\""
+          },
+          "tax": {
+            "type": "string",
+            "enum": [
+              "PIT",
+              "CIT",
+              "VAT",
+              "PCC",
+              "PSD",
+              "AKCYZA"
+            ],
+            "description": "Search only in rulings on this tax"
+          }
+        },
+        "required": [
+          "question"
+        ]
+      },
+      "TaxRulingCountDto": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string",
+            "nullable": true,
+            "description": "What the applicants claimed"
+          },
+          "total": {
+            "type": "number"
+          },
+          "agree": {
+            "type": "number"
+          },
+          "disagree": {
+            "type": "number"
+          },
+          "partly": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "topic",
+          "claim",
+          "total",
+          "agree",
+          "disagree",
+          "partly"
+        ]
+      },
+      "TaxRulingSuggestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "telewizor-programista"
+          },
+          "question": {
+            "type": "string",
+            "example": "Jestem programist\u0105, czy mog\u0119 wrzuci\u0107 telewizor w koszty?"
+          }
+        },
+        "required": [
+          "id",
+          "question"
+        ]
+      },
+      "TaxRulingCaseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 482777,
+            "description": "EUREKA information id"
+          },
+          "questionNumber": {
+            "type": "number",
+            "example": 1,
+            "description": "Number of the question in the application; one ruling answers each question separately, so the same id can appear more than once"
+          },
+          "signature": {
+            "type": "string",
+            "example": "0115-KDIT3.4011.919.2021.2.JS"
+          },
+          "publishedOn": {
+            "type": "string",
+            "example": "2022-03-11",
+            "description": "Publication day in EUREKA"
+          },
+          "tax": {
+            "type": "string",
+            "example": "PIT"
+          },
+          "outcome": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "agree",
+              "disagree",
+              "partly"
+            ],
+            "description": "Did KIS agree with the applicant on this question; null when there is no certain answer to it"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "favourable",
+              "unfavourable",
+              "unclear"
+            ],
+            "description": "Effect for the taxpayer. It can differ from outcome: an applicant who says there is no right to deduct gets \"agree\" with an unfavourable effect"
+          },
+          "decidingReason": {
+            "type": "string",
+            "nullable": true,
+            "example": "u\u017cytek tak\u017ce prywatny",
+            "description": "What decided, a label from a closed list; null when it is not certain"
+          },
+          "condition": {
+            "type": "string",
+            "nullable": true,
+            "example": "gdy rozliczasz si\u0119 rycza\u0142tem",
+            "description": "Fact that decided in this ruling, in Polish, starts with \"gdy\" (when). Only in favourable and unfavourable. The answer depends on it: give it together with the ruling, its date and url"
+          },
+          "question": {
+            "type": "string",
+            "description": "Question of the applicant, shortened"
+          },
+          "applicantClaim": {
+            "type": "string",
+            "nullable": true,
+            "description": "One literal sentence of the applicant"
+          },
+          "quote": {
+            "type": "string",
+            "nullable": true,
+            "description": "One literal sentence of the authority that decided"
+          },
+          "conditions": {
+            "example": [
+              "warto\u015b\u0107 pocz\u0105tkowa rzeczy"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "url": {
+            "type": "string",
+            "example": "https://eureka.mf.gov.pl/informacje/podglad/482777",
+            "description": "Full text"
+          }
+        },
+        "required": [
+          "id",
+          "questionNumber",
+          "signature",
+          "publishedOn",
+          "tax",
+          "outcome",
+          "effect",
+          "decidingReason",
+          "condition",
+          "question",
+          "applicantClaim",
+          "quote",
+          "conditions",
+          "url"
+        ]
+      },
+      "TaxRulingPeriodDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2021-09-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-18"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "TaxRulingForecastDto": {
+        "type": "object",
+        "properties": {
+          "agreeProbability": {
+            "type": "number",
+            "example": 0.62,
+            "description": "Probability (0-1) that KIS agrees in full"
+          },
+          "averageAgreeShare": {
+            "type": "number",
+            "example": 0.58,
+            "description": "Share of full agreement in the rulings the model learned from"
+          },
+          "trainedOn": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingPeriodDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "agreeProbability",
+          "averageAgreeShare",
+          "trainedOn"
+        ]
+      },
+      "TaxRulingSearchedDto": {
+        "type": "object",
+        "properties": {
+          "rulings": {
+            "type": "number",
+            "example": 130000
+          },
+          "period": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingPeriodDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "rulings",
+          "period"
+        ]
+      },
+      "TaxRulingAnswerDataDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "counted",
+              "cases",
+              "none"
+            ],
+            "description": "counted = count is given; cases = similar rulings without a count; none = nothing similar"
+          },
+          "count": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingCountDto"
+              }
+            ]
+          },
+          "comparison": {
+            "type": "string",
+            "enum": [
+              "checked",
+              "waiting",
+              "none"
+            ],
+            "description": "checked = one of the common questions of finwire, compared with similar rulings and checked in their text; waiting = the comparison is not ready; none = not compared, so favourable and unfavourable are empty"
+          },
+          "result": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "favourable",
+              "unfavourable",
+              "depends",
+              "none"
+            ],
+            "description": "What the compared rulings show: only favourable, only unfavourable, both, or no ruling that fits the question. It is the effect for the taxpayer, not yes or no, and each side depends on the condition of its rulings; null when the question was not compared"
+          },
+          "suggestedQuestions": {
+            "description": "Up to 3 common questions with similar words, when comparison is none. They are other questions: ask the user which one is meant, then send it as question",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxRulingSuggestionDto"
+            }
+          },
+          "favourable": {
+            "description": "Up to 2 rulings that fit the question, each with its condition",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxRulingCaseDto"
+            }
+          },
+          "unfavourable": {
+            "description": "Up to 2 rulings that fit the question, each with its condition",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxRulingCaseDto"
+            }
+          },
+          "related": {
+            "description": "Similar rulings without a confirmed answer to the question: link only, outcome and quote are null",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxRulingCaseDto"
+            }
+          },
+          "forecast": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingForecastDto"
+              }
+            ]
+          },
+          "forecastGap": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "no_case",
+              "paused",
+              "no_model"
+            ],
+            "description": "Why there is no forecast: no or too short description of the case, forecasts paused after the weekly test, no model yet"
+          },
+          "searched": {
+            "$ref": "#/components/schemas/TaxRulingSearchedDto"
+          },
+          "notice": {
+            "type": "string",
+            "description": "Show it with the answer (Polish)"
+          },
+          "noticeEn": {
+            "type": "string",
+            "description": "The same in English"
+          },
+          "pageUrl": {
+            "type": "string",
+            "example": "https://finwire.pl/interpretacje-podatkowe"
+          }
+        },
+        "required": [
+          "status",
+          "count",
+          "comparison",
+          "result",
+          "suggestedQuestions",
+          "favourable",
+          "unfavourable",
+          "related",
+          "forecast",
+          "forecastGap",
+          "searched",
+          "notice",
+          "noticeEn",
+          "pageUrl"
+        ]
+      },
+      "TaxRulingAnswerResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TaxRulingAnswerDataDto"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "TaxRulingAgreementTaxDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingPeriodDto"
+              }
+            ]
+          },
+          "cases": {
+            "type": "number",
+            "description": "agree + disagree + partly"
+          },
+          "agree": {
+            "type": "number"
+          },
+          "disagree": {
+            "type": "number"
+          },
+          "partly": {
+            "type": "number"
+          },
+          "tax": {
+            "type": "string",
+            "enum": [
+              "PIT",
+              "CIT",
+              "VAT",
+              "PCC",
+              "PSD",
+              "AKCYZA"
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "cases",
+          "agree",
+          "disagree",
+          "partly",
+          "tax"
+        ]
+      },
+      "TaxRulingAgreementRowDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingPeriodDto"
+              }
+            ]
+          },
+          "cases": {
+            "type": "number",
+            "description": "agree + disagree + partly"
+          },
+          "agree": {
+            "type": "number"
+          },
+          "disagree": {
+            "type": "number"
+          },
+          "partly": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "cases",
+          "agree",
+          "disagree",
+          "partly"
+        ]
+      },
+      "TaxRulingAgreementDataDto": {
+        "type": "object",
+        "properties": {
+          "byTax": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxRulingAgreementTaxDto"
+            }
+          },
+          "total": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingAgreementRowDto"
+              }
+            ]
+          },
+          "rulingsPublished": {
+            "type": "number",
+            "description": "Individual rulings published in the period, also the ones not counted"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "noticeEn": {
+            "type": "string"
+          },
+          "pageUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "byTax",
+          "total",
+          "rulingsPublished",
+          "notice",
+          "noticeEn",
+          "pageUrl"
+        ]
+      },
+      "TaxRulingAgreementResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TaxRulingAgreementDataDto"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "TaxRulingExamDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingPeriodDto"
+              }
+            ]
+          },
+          "cases": {
+            "type": "number"
+          },
+          "refusals": {
+            "type": "number",
+            "description": "Refused or partly refused"
+          },
+          "brier": {
+            "type": "object",
+            "example": {
+              "model": 0.2,
+              "majority": 0.24,
+              "provision": 0.22,
+              "nearest": 0.3,
+              "nearest25": 0.21
+            },
+            "description": "Mean squared error of the probability; lower is better"
+          },
+          "warnings": {
+            "type": "object",
+            "description": "When 20% of cases get a warning: share of refusals caught and share of correct warnings (0-1)"
+          },
+          "calibration": {
+            "description": "Mean forecast probability of a refusal next to the actual share",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "period",
+          "cases",
+          "refusals",
+          "brier",
+          "warnings",
+          "calibration"
+        ]
+      },
+      "TaxRulingExamWeekDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingPeriodDto"
+              }
+            ]
+          },
+          "cases": {
+            "type": "number"
+          },
+          "refusals": {
+            "type": "number"
+          },
+          "modelBrier": {
+            "type": "number"
+          },
+          "bestSimpleRuleBrier": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "cases",
+          "refusals",
+          "modelBrier",
+          "bestSimpleRuleBrier"
+        ]
+      },
+      "TaxRulingModelDto": {
+        "type": "object",
+        "properties": {
+          "trainedOn": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingPeriodDto"
+              }
+            ]
+          },
+          "cases": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "trainedOn",
+          "cases"
+        ]
+      },
+      "TaxRulingExamDataDto": {
+        "type": "object",
+        "properties": {
+          "latestWeek": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingExamDto"
+              }
+            ]
+          },
+          "recentWeeks": {
+            "nullable": true,
+            "description": "Last 4 full weeks; they decide if forecasts are paused",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingExamDto"
+              }
+            ]
+          },
+          "allWeeks": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingExamDto"
+              }
+            ]
+          },
+          "weeks": {
+            "description": "Up to 26 latest weeks, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxRulingExamWeekDto"
+            }
+          },
+          "model": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingModelDto"
+              }
+            ]
+          },
+          "preLaunchTest": {
+            "nullable": true,
+            "description": "Test on older rulings before the launch of the model; not a live result",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaxRulingExamDto"
+              }
+            ]
+          },
+          "forecastsPausedSince": {
+            "type": "string",
+            "nullable": true
+          },
+          "notice": {
+            "type": "string"
+          },
+          "noticeEn": {
+            "type": "string"
+          },
+          "pageUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "latestWeek",
+          "recentWeeks",
+          "allWeeks",
+          "weeks",
+          "model",
+          "preLaunchTest",
+          "forecastsPausedSince",
+          "notice",
+          "noticeEn",
+          "pageUrl"
+        ]
+      },
+      "TaxRulingExamResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TaxRulingExamDataDto"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
       "ArticleSearchItemDto": {
         "type": "object",
         "properties": {
@@ -39020,6 +39985,22 @@
           "data": {
             "type": "object",
             "description": "Projection of the dataset power-forecast (see /v1/datasets/power-forecast)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "TendersResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset tenders (see /v1/datasets/tenders)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"

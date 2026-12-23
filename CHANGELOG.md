@@ -13,9 +13,15 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 - `GET /v1/energy/power-forecast` - Finwire Powercast: forecast of the average daily electricity market price (RCE) for the days after the last published prices, with 80% ranges and the test on past data.
 - `GET /v1/collective-dismissals` - collective redundancies in Poland by month (Statistics Poland): announced, workplaces, people dismissed.
 - `GET /v1/currencies/forecast`: new currencies CZK, JPY and HUF, and `nextTable` - estimate of the next NBP mid rate from the ECB reference rates.
+- `GET /v1/tenders`, `GET /v1/tenders/{id}`, `GET /v1/tenders/scoreboard` - dataset `tenders`: open Polish public tenders with the probability of a single bid, similar past awards and the results of the forecasts.
 - `GET /v1/forecasts/scoreboard` accepts `predictor=agrocast` and `predictor=powercast`.
 - `GET /v1/macro/indicators`: new field `staleAfter` - date after which the reading is late (period end + usual publication delay of the source). MCP `freshness` uses it, so quarterly Eurostat series (house prices, government debt) are no longer marked `stale` before Eurostat's normal release.
 - MCP server 1.76.0: new tools `get_agri_weekly_prices`, `get_metal_prices`, `get_scrap_prices`, `get_power_price_forecast`, `get_collective_dismissals`.
+- MCP server 1.77.0: new tool `get_public_tenders`.
+- `POST /v1/tax-rulings/answer` - dataset `tax-ruling-answers`: a question about Polish taxes in your own words, answered with similar individual tax rulings of KIS: links to EUREKA. For common questions (`comparison` = `checked`) also rulings good and bad for the taxpayer, each with the fact that decided in it (`condition`) and a short literal quote; for other questions `suggestedQuestions` gives up to 3 common questions with similar words; with `facts` and `position` also the probability that KIS agrees. The question is in the request body and is not stored.
+- `GET /v1/tax-rulings/agreement` - dataset `tax-ruling-agreement`: how often KIS agrees with the applicant, by tax and in total, with the period.
+- `GET /v1/tax-rulings/exam` - dataset `tax-ruling-exam`: weekly public test of the finwire forecast of KIS rulings against four simple rules.
+- MCP server 1.78.0: new tools `ask_tax_rulings` and `get_tax_ruling_scoreboard`.
 
 ### Changed
 

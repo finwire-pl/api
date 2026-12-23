@@ -2724,6 +2724,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tax-rulings/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Question about Polish taxes in your own words (Polish) -> similar individual tax rulings of KIS with links to EUREKA; for common questions also rulings good and bad for the taxpayer, each with the fact that decided in it and a short quote; with a description of the case also the probability that KIS agrees. The question is not stored. */
+        post: operations["TaxRulingsController_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax-rulings/agreement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How often KIS agrees with the applicant in individual tax rulings: agreed, refused and partly agreed cases by tax and in total, with the period */
+        get: operations["TaxRulingsController_agreement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax-rulings/exam": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekly public test of the finwire forecast of KIS rulings: forecasts saved without knowledge of the outcome, from a model trained only on earlier rulings, compared with four simple rules */
+        get: operations["TaxRulingsController_exam"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/articles/search": {
         parameters: {
             query?: never;
@@ -3515,6 +3566,57 @@ export interface paths {
         };
         /** finwire forecast of the Polish wholesale electricity price RCE (PSE) for the days after the last published day, up to 7 days ahead (Finwire Powercast): daily mean with an 80% range, hourly profile and the cheapest 3 hours in a row, error in the test on past data next to the 7-day mean and the last published day, settled forecasts. Only days ahead that beat both references. A model estimate in PLN per MWh net of VAT and excise, not a household tariff. */
         get: operations["PowerForecastController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tenders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open Polish public tenders from the national bulletin (BZP), before the submission deadline, with the probability that exactly one bid arrives, the market average and the last winner of a similar tender of the buyer */
+        get: operations["TendersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tenders/scoreboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the tender forecasts did: single-bid share in the top 10% of the model next to a simple rule and the market average, live results separate from the test on past data */
+        get: operations["TendersController_scoreboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tenders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One tender: forecast (each lot), similar past awards of the buyer, frequent winners, reasons and the result after it is announced */
+        get: operations["TendersController_one"];
         put?: never;
         post?: never;
         delete?: never;
@@ -14612,6 +14714,244 @@ export interface components {
             data: components["schemas"]["TaxRulingsDataDto"];
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        TaxQuestionBodyDto: {
+            /**
+             * @description Question in Polish, in your own words
+             * @example Jestem programistą, czy mogę wrzucić TV w koszty
+             */
+            question: string;
+            /** @description Facts of the case (Polish). With position: the answer has the probability that KIS agrees */
+            facts?: string;
+            /** @description Your own position (Polish), for example "Uważam, że telewizor jest kosztem" */
+            position?: string;
+            /**
+             * @description Search only in rulings on this tax
+             * @enum {string}
+             */
+            tax?: "PIT" | "CIT" | "VAT" | "PCC" | "PSD" | "AKCYZA";
+        };
+        TaxRulingCountDto: {
+            topic: string;
+            /** @description What the applicants claimed */
+            claim: string | null;
+            total: number;
+            agree: number;
+            disagree: number;
+            partly: number;
+        };
+        TaxRulingSuggestionDto: {
+            /** @example telewizor-programista */
+            id: string;
+            /** @example Jestem programistą, czy mogę wrzucić telewizor w koszty? */
+            question: string;
+        };
+        TaxRulingCaseDto: {
+            /**
+             * @description EUREKA information id
+             * @example 482777
+             */
+            id: number;
+            /**
+             * @description Number of the question in the application; one ruling answers each question separately, so the same id can appear more than once
+             * @example 1
+             */
+            questionNumber: number;
+            /** @example 0115-KDIT3.4011.919.2021.2.JS */
+            signature: string;
+            /**
+             * @description Publication day in EUREKA
+             * @example 2022-03-11
+             */
+            publishedOn: string;
+            /** @example PIT */
+            tax: string;
+            /**
+             * @description Did KIS agree with the applicant on this question; null when there is no certain answer to it
+             * @enum {string|null}
+             */
+            outcome: "agree" | "disagree" | "partly" | null;
+            /**
+             * @description Effect for the taxpayer. It can differ from outcome: an applicant who says there is no right to deduct gets "agree" with an unfavourable effect
+             * @enum {string}
+             */
+            effect: "favourable" | "unfavourable" | "unclear";
+            /**
+             * @description What decided, a label from a closed list; null when it is not certain
+             * @example użytek także prywatny
+             */
+            decidingReason: string | null;
+            /**
+             * @description Fact that decided in this ruling, in Polish, starts with "gdy" (when). Only in favourable and unfavourable. The answer depends on it: give it together with the ruling, its date and url
+             * @example gdy rozliczasz się ryczałtem
+             */
+            condition: string | null;
+            /** @description Question of the applicant, shortened */
+            question: string;
+            /** @description One literal sentence of the applicant */
+            applicantClaim: string | null;
+            /** @description One literal sentence of the authority that decided */
+            quote: string | null;
+            /**
+             * @example [
+             *       "wartość początkowa rzeczy"
+             *     ]
+             */
+            conditions: string[];
+            /**
+             * @description Full text
+             * @example https://eureka.mf.gov.pl/informacje/podglad/482777
+             */
+            url: string;
+        };
+        TaxRulingPeriodDto: {
+            /** @example 2021-09-01 */
+            from: string;
+            /** @example 2026-12-18 */
+            to: string;
+        };
+        TaxRulingForecastDto: {
+            /**
+             * @description Probability (0-1) that KIS agrees in full
+             * @example 0.62
+             */
+            agreeProbability: number;
+            /**
+             * @description Share of full agreement in the rulings the model learned from
+             * @example 0.58
+             */
+            averageAgreeShare: number;
+            trainedOn: components["schemas"]["TaxRulingPeriodDto"] | null;
+        };
+        TaxRulingSearchedDto: {
+            /** @example 130000 */
+            rulings: number;
+            period: components["schemas"]["TaxRulingPeriodDto"] | null;
+        };
+        TaxRulingAnswerDataDto: {
+            /**
+             * @description counted = count is given; cases = similar rulings without a count; none = nothing similar
+             * @enum {string}
+             */
+            status: "counted" | "cases" | "none";
+            count: components["schemas"]["TaxRulingCountDto"] | null;
+            /**
+             * @description checked = one of the common questions of finwire, compared with similar rulings and checked in their text; waiting = the comparison is not ready; none = not compared, so favourable and unfavourable are empty
+             * @enum {string}
+             */
+            comparison: "checked" | "waiting" | "none";
+            /**
+             * @description What the compared rulings show: only favourable, only unfavourable, both, or no ruling that fits the question. It is the effect for the taxpayer, not yes or no, and each side depends on the condition of its rulings; null when the question was not compared
+             * @enum {string|null}
+             */
+            result: "favourable" | "unfavourable" | "depends" | "none" | null;
+            /** @description Up to 3 common questions with similar words, when comparison is none. They are other questions: ask the user which one is meant, then send it as question */
+            suggestedQuestions: components["schemas"]["TaxRulingSuggestionDto"][];
+            /** @description Up to 2 rulings that fit the question, each with its condition */
+            favourable: components["schemas"]["TaxRulingCaseDto"][];
+            /** @description Up to 2 rulings that fit the question, each with its condition */
+            unfavourable: components["schemas"]["TaxRulingCaseDto"][];
+            /** @description Similar rulings without a confirmed answer to the question: link only, outcome and quote are null */
+            related: components["schemas"]["TaxRulingCaseDto"][];
+            forecast: components["schemas"]["TaxRulingForecastDto"] | null;
+            /**
+             * @description Why there is no forecast: no or too short description of the case, forecasts paused after the weekly test, no model yet
+             * @enum {string|null}
+             */
+            forecastGap: "no_case" | "paused" | "no_model" | null;
+            searched: components["schemas"]["TaxRulingSearchedDto"];
+            /** @description Show it with the answer (Polish) */
+            notice: string;
+            /** @description The same in English */
+            noticeEn: string;
+            /** @example https://finwire.pl/interpretacje-podatkowe */
+            pageUrl: string;
+        };
+        TaxRulingAnswerResponseDto: {
+            data: components["schemas"]["TaxRulingAnswerDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        TaxRulingAgreementTaxDto: {
+            period: components["schemas"]["TaxRulingPeriodDto"] | null;
+            /** @description agree + disagree + partly */
+            cases: number;
+            agree: number;
+            disagree: number;
+            partly: number;
+            /** @enum {string} */
+            tax: "PIT" | "CIT" | "VAT" | "PCC" | "PSD" | "AKCYZA";
+        };
+        TaxRulingAgreementRowDto: {
+            period: components["schemas"]["TaxRulingPeriodDto"] | null;
+            /** @description agree + disagree + partly */
+            cases: number;
+            agree: number;
+            disagree: number;
+            partly: number;
+        };
+        TaxRulingAgreementDataDto: {
+            byTax: components["schemas"]["TaxRulingAgreementTaxDto"][];
+            total: components["schemas"]["TaxRulingAgreementRowDto"] | null;
+            /** @description Individual rulings published in the period, also the ones not counted */
+            rulingsPublished: number;
+            notice: string;
+            noticeEn: string;
+            pageUrl: string;
+        };
+        TaxRulingAgreementResponseDto: {
+            data: components["schemas"]["TaxRulingAgreementDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        TaxRulingExamDto: {
+            period: components["schemas"]["TaxRulingPeriodDto"] | null;
+            cases: number;
+            /** @description Refused or partly refused */
+            refusals: number;
+            /**
+             * @description Mean squared error of the probability; lower is better
+             * @example {
+             *       "model": 0.2,
+             *       "majority": 0.24,
+             *       "provision": 0.22,
+             *       "nearest": 0.3,
+             *       "nearest25": 0.21
+             *     }
+             */
+            brier: Record<string, never>;
+            /** @description When 20% of cases get a warning: share of refusals caught and share of correct warnings (0-1) */
+            warnings: Record<string, never>;
+            /** @description Mean forecast probability of a refusal next to the actual share */
+            calibration: Record<string, never>[];
+        };
+        TaxRulingExamWeekDto: {
+            period: components["schemas"]["TaxRulingPeriodDto"] | null;
+            cases: number;
+            refusals: number;
+            modelBrier: number;
+            bestSimpleRuleBrier: number;
+        };
+        TaxRulingModelDto: {
+            trainedOn: components["schemas"]["TaxRulingPeriodDto"] | null;
+            cases: number;
+        };
+        TaxRulingExamDataDto: {
+            latestWeek: components["schemas"]["TaxRulingExamDto"] | null;
+            /** @description Last 4 full weeks; they decide if forecasts are paused */
+            recentWeeks: components["schemas"]["TaxRulingExamDto"] | null;
+            allWeeks: components["schemas"]["TaxRulingExamDto"] | null;
+            /** @description Up to 26 latest weeks, newest first */
+            weeks: components["schemas"]["TaxRulingExamWeekDto"][];
+            model: components["schemas"]["TaxRulingModelDto"] | null;
+            /** @description Test on older rulings before the launch of the model; not a live result */
+            preLaunchTest: components["schemas"]["TaxRulingExamDto"] | null;
+            forecastsPausedSince: string | null;
+            notice: string;
+            noticeEn: string;
+            pageUrl: string;
+        };
+        TaxRulingExamResponseDto: {
+            data: components["schemas"]["TaxRulingExamDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         ArticleSearchItemDto: {
             /** @example WIBOR w dół: o ile spadnie rata kredytu hipotecznego */
             title: string;
@@ -14897,6 +15237,11 @@ export interface components {
         };
         PowerForecastResponseDto: {
             /** @description Projection of the dataset power-forecast (see /v1/datasets/power-forecast) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        TendersResponseDto: {
+            /** @description Projection of the dataset tenders (see /v1/datasets/tenders) */
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
@@ -18569,6 +18914,67 @@ export interface operations {
             };
         };
     };
+    TaxRulingsController_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaxQuestionBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxRulingAnswerResponseDto"];
+                };
+            };
+        };
+    };
+    TaxRulingsController_agreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxRulingAgreementResponseDto"];
+                };
+            };
+        };
+    };
+    TaxRulingsController_exam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxRulingExamResponseDto"];
+                };
+            };
+        };
+    };
     ArticlesController_search: {
         parameters: {
             query: {
@@ -19710,6 +20116,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PowerForecastResponseDto"];
+                };
+            };
+        };
+    };
+    TendersController_list: {
+        parameters: {
+            query?: {
+                page?: unknown;
+                /** @description open (default) = most room for a new firm, solo = highest probability of a single bid */
+                sort?: "open" | "solo" | "deadline" | "newest";
+                deadlineFrom?: unknown;
+                /** @description Lowest probability of a single bid, 0-1 */
+                minProbability?: unknown;
+                kind?: "works" | "supplies" | "services";
+                /** @description TERYT code of the province, 2 digits */
+                province?: unknown;
+                /** @description Beginning of the CPV code, 2-8 digits */
+                cpv?: unknown;
+                /** @description Words in the title, buyer or city (2-100 characters) */
+                q?: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TendersResponseDto"];
+                };
+            };
+        };
+    };
+    TendersController_scoreboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TendersResponseDto"];
+                };
+            };
+        };
+    };
+    TendersController_one: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Notice id from the list */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TendersResponseDto"];
                 };
             };
         };
