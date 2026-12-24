@@ -3,6 +3,23 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-24
+
+### Added
+
+- `GET /v1/housing-opportunities/tender-results?scope=all|przetarg|egzekucja` - dataset `housing-tender-results`: flats sold in public tenders and in bailiff or tax enforcement sales in the last 24 months (RCN), each compared with the nearest free-market deeds of similar flats: `total`, `withComparables`, `ratio` (quartiles of price per m2 to the median of comparable deeds), `cheaperThanMostShare`, `aboveMedianShare`, `sellers`, `voivodeships`, `indices` (`finwire_bailiff_sale_to_deeds`, `finwire_public_tender_to_deeds`: latest month, a year earlier, history). Past sales, not offers.
+- `GET /v1/housing-opportunities`: without `kind` the list leaves out `public_tender_result` (past tender results); `kind=public_tender_result` returns them.
+- MCP server 1.82.0: `get_housing_opportunities` accepts `view=tender_results` and `scope`; the description of the default view gives the nearest-deeds method with time-adjusted prices.
+- New finwire indices `finwire_bailiff_sale_to_deeds` and `finwire_public_tender_to_deeds` in `/v1/finwire-indices`.
+- `GET /v1/housing-opportunities`: new kind `state_tender` - sale tenders of State Treasury property from the schedules of 17 KOWR branches. Items have a new `tender` object (`branch`, `date`, `time`, `powiat`, `gmina`, `obreb`, `parcels`, `parcelId`, `tenderType`, `restricted`, `propertyType`, `areaHa`, `agriAreaHa`, `priceHa`, `sourceUrl`, `comparables` with deeds of agricultural plots in the gmina per hectare); `tender` is `null` for other kinds. New sort `soonest`, new `summary.stateTenders`. Without `kind` the list now also has `state_tender` items; use `kind=dev_drop` for developer price drops only.
+- `GET /v1/entitlements` - catalog of rights to money from the Polish state (family benefits, tax reliefs, pension supplements, care benefits, money after a death, social assistance, work): `id`, `name`, `group`, `office`, `form`, `legalAct` (name, journal, url, article), `applicationWindow`, `pageUrl`, `questions`, `related`, `changes` (`last`, `next` change of the dated amounts) and `typicalHouseholds`. Optional `group` and `id`.
+- `GET /v1/entitlements/evaluate?household=<id>` and `POST /v1/entitlements/evaluate` (household in the JSON body, not stored) - every right for one household on a `date`: `eligible` (`tak`, `nie`, `zalezy`) with `reason`, `amount` (`valuePln`, `minPln`, `maxPln`, `per`, `range`), `window` (`from`, `to`), office, form, act and `pageUrl`; `counts`. Dates from 2024-01-01 to two years after today.
+- `GET /v1/entitlements/compare?id=<right>` - one right on two days (`before`, `after`, or the next announced change when both are omitted) for 12 typical households: `rows` with `before`, `after`, `diffPln`, `summary` (gainers, losers, largest gain and loss), `effectiveFrom`.
+- `POST /v1/death-deadlines` - deadlines after a death in Poland for the case in the JSON body (not stored): each item with `applies`, `start`, `deadline`, `daysLeft`, `status` (`open`, `passed`, `no-deadline`, `not-applicable`) and `legalBasis`; `nearest`, `open`, `passed`. Same engine as `https://finwire.pl/po-smierci-bliskiej-osoby`.
+- `GET /v1/housing-opportunities`, `GET /v1/housing-opportunities/{id}` - dataset `housing-opportunities`: price drops of new flats in developer price lists (dane.gov.pl) checked against the nearest notarial deeds of similar flats (RCN, primary market, prices adjusted for the price change in the county). Verdict "cheaper than N of M similar deeds", deed price range for the flat area (price level nearby, not a forecast for this flat), first and highest price from the history, risk factors, down payment and transaction costs, summary numbers, `method` (radius, months, number of deeds, range multipliers in use) and `calibration` (latest monthly test: coverage of the range, width, sample).
+- MCP server 1.81.0: new tool `get_housing_opportunities`.
+- MCP server 1.80.0: new tools `get_entitlements`, `check_entitlements`, `compare_entitlement_rule`, `calc_deadlines_after_death`.
+
 ## 2026-12-23
 
 ### Added

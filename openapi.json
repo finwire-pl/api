@@ -8225,6 +8225,204 @@
         ]
       }
     },
+    "/v1/housing-opportunities": {
+      "get": {
+        "operationId": "HousingOpportunitiesController_list",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "description": "dev_drop = drop in a developer price list; state_tender = KOWR sale tender of State Treasury property; public_tender_result = past tender or bailiff sale from the Real Estate Price Register (history, not an offer; left out without this parameter); other kinds have no data yet",
+            "schema": {
+              "enum": [
+                "dev_drop",
+                "state_tender",
+                "public_tender_result",
+                "bailiff_auction",
+                "tax_auction",
+                "bankruptcy_sale"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "description": "City slug",
+            "schema": {
+              "example": "warszawa",
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_price",
+            "required": false,
+            "in": "query",
+            "description": "Highest price, PLN",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_area",
+            "required": false,
+            "in": "query",
+            "description": "Smallest area, m2",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_area",
+            "required": false,
+            "in": "query",
+            "description": "Largest area, m2",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rooms",
+            "required": false,
+            "in": "query",
+            "description": "Number of rooms, 1-10 (5 = 5 or more)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "strong_only",
+            "required": false,
+            "in": "query",
+            "description": "true = only the strong verdict (thresholds in method.strongShare and method.strongDropFromMax of the response)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "score (default), drop, price, newest, soonest (nearest tender date)",
+            "schema": {
+              "enum": [
+                "score",
+                "drop",
+                "price",
+                "newest",
+                "soonest"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "1-100",
+            "schema": {
+              "example": 24,
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 0,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HousingOpportunitiesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Price drops of new flats in developer price lists (dane.gov.pl) compared with the nearest notarial deeds of similar flats (Real Estate Price Register, primary market, prices adjusted for the price change in the county): verdict \"cheaper than N of M similar deeds\", deed price range for the flat area (price level nearby, not a forecast for this flat), first and highest price from the history (a drop after a raise is not counted), risk factors, down payment and transaction costs. Summary numbers, method parameters in use (method) and the latest test of the method (calibration). kind=state_tender: sale tenders of State Treasury property from KOWR branch schedules, starting price per hectare compared with deeds of agricultural plots in the same gmina.",
+        "tags": [
+          "Real estate"
+        ]
+      }
+    },
+    "/v1/housing-opportunities/tender-results": {
+      "get": {
+        "operationId": "HousingOpportunitiesController_tenderResults",
+        "parameters": [
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "description": "all (default), przetarg = public tenders, egzekucja = bailiff and tax enforcement sales",
+            "schema": {
+              "enum": [
+                "all",
+                "przetarg",
+                "egzekucja"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HousingOpportunitiesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Flats sold in public tenders (municipalities, counties, the State Treasury) and in bailiff or tax enforcement sales in the last 24 months, from the Real Estate Price Register, compared with comparable free-market deeds nearby: distribution of the price ratio to the median of similar deeds, split by seller, voivodeships, and the monthly finwire indices finwire_bailiff_sale_to_deeds and finwire_public_tender_to_deeds. Past sales, not offers; the register has no technical condition or encumbrances.",
+        "tags": [
+          "Real estate"
+        ]
+      }
+    },
+    "/v1/housing-opportunities/{id}": {
+      "get": {
+        "operationId": "HousingOpportunitiesController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HousingOpportunitiesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One housing opportunity with the price history of the flat; an expired opportunity has removedAt and the reason.",
+        "tags": [
+          "Real estate"
+        ]
+      }
+    },
     "/v1/build-cost": {
       "get": {
         "operationId": "BuildCostController_get",
@@ -9204,6 +9402,232 @@
           }
         },
         "summary": "Termination of a flat lease in Poland (wypowiedzenie umowy najmu): the last day of the lease after notice by the tenant (Civil Code art. 673, 688, 682; notice from the contract first) or by the landlord (only the reasons and periods of the Tenants Protection Act art. 11; occasional lease art. 19d-19e), monthly rent payments due until that day and the rent to pay, the deadline to return the deposit, the required form and the reasons the landlord may use for the kind of contract.",
+        "tags": [
+          "Calculators"
+        ]
+      }
+    },
+    "/v1/entitlements": {
+      "get": {
+        "operationId": "EntitlementsController_list",
+        "parameters": [
+          {
+            "name": "group",
+            "required": false,
+            "in": "query",
+            "description": "Only rights of this group",
+            "schema": {
+              "enum": [
+                "rodzina",
+                "podatki",
+                "senior",
+                "opieka",
+                "po-smierci",
+                "pomoc-spoleczna",
+                "praca"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": false,
+            "in": "query",
+            "description": "Only this right",
+            "schema": {
+              "example": "renta-wdowia",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Catalog of rights to money from the Polish state (benefits, supplements, pensions, tax reliefs): id, name, group, office, form, act and article, application window, finwire.pl page, the last and the next change of amounts; list of typical households",
+        "tags": [
+          "Calculators"
+        ]
+      }
+    },
+    "/v1/entitlements/evaluate": {
+      "get": {
+        "operationId": "EntitlementsController_typical",
+        "parameters": [
+          {
+            "name": "household",
+            "required": true,
+            "in": "query",
+            "description": "Id of a typical household from typicalHouseholds in /v1/entitlements",
+            "schema": {
+              "example": "wdowa-po-emerycie",
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Day of the assessment, YYYY-MM-DD; default today",
+            "schema": {
+              "example": "2027-01-15",
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "rodzina",
+                "podatki",
+                "senior",
+                "opieka",
+                "po-smierci",
+                "pomoc-spoleczna",
+                "praca"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "All rights for one typical household on a day: eligible tak/nie/zalezy with the reason, amount in PLN with the period, application deadline, office, form, act",
+        "tags": [
+          "Calculators"
+        ]
+      },
+      "post": {
+        "operationId": "EntitlementsController_evaluate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "All rights for your household on a day (household in the JSON body, not stored): eligible tak/nie/zalezy with the reason, amount in PLN with the period, application deadline, office, form, act",
+        "tags": [
+          "Calculators"
+        ]
+      }
+    },
+    "/v1/entitlements/compare": {
+      "get": {
+        "operationId": "EntitlementsController_compare",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "query",
+            "description": "Id of the right from /v1/entitlements",
+            "schema": {
+              "example": "renta-wdowia",
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Day before the change, YYYY-MM-DD",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "required": false,
+            "in": "query",
+            "description": "Day after the change, YYYY-MM-DD; with only before given: today",
+            "schema": {
+              "example": "2027-01-01",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Who gains, how much and from when: one right for 12 typical households before and after a change of the rule or the amounts; without dates the next announced change",
+        "tags": [
+          "Calculators"
+        ]
+      }
+    },
+    "/v1/death-deadlines": {
+      "post": {
+        "operationId": "DeathDeadlinesController_compute",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeathCaseBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeathDeadlinesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Deadlines after the death of a close person in Poland: death registration, funeral allowance (ZUS, KRUS), unpaid benefits, family pension and widow pension (from which day an application gives payment from the start), ZUS subaccount and OFE, accepting or rejecting the inheritance (also for a minor child), SD-Z2 tax exemption, SD-3 and restoration of the deadline, succession manager of a sole-trader business; each item with applies, start, deadline, days left and the legal basis. The case is in the JSON body and is not stored.",
         "tags": [
           "Calculators"
         ]
@@ -40423,6 +40847,22 @@
           "meta"
         ]
       },
+      "HousingOpportunitiesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset housing-opportunities (see /v1/datasets/housing-opportunities)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
       "BuildCostResponseDto": {
         "type": "object",
         "properties": {
@@ -40839,6 +41279,127 @@
           "data": {
             "type": "object",
             "description": "Projection of the dataset lease-notice (see /v1/datasets/lease-notice)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "EntitlementsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset (see /v1/datasets/{id})"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "EvaluateBodyDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-01-15",
+            "description": "Day of the assessment, YYYY-MM-DD; default today"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "rodzina",
+              "podatki",
+              "senior",
+              "opieka",
+              "po-smierci",
+              "pomoc-spoleczna",
+              "praca"
+            ],
+            "description": "Only rights of this group"
+          },
+          "household": {
+            "type": "object",
+            "description": "Household: members (1-15) and optional housing, singleParent, jointTaxFiling, funeral, inheritance. See the dataset page entitlements-evaluate for every field.",
+            "example": {
+              "members": [
+                {
+                  "role": "wnioskodawca",
+                  "sex": "K",
+                  "age": 72,
+                  "maritalStatus": "wdowiec",
+                  "benefits": [
+                    {
+                      "kind": "emerytura",
+                      "gross": 2900
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "household"
+        ]
+      },
+      "DeathCaseBodyDto": {
+        "type": "object",
+        "properties": {
+          "deathDate": {
+            "type": "string",
+            "example": "2026-12-01",
+            "description": "Date of death, YYYY-MM-DD"
+          },
+          "deceased": {
+            "type": "object",
+            "example": {
+              "birthDate": "1950-03-10",
+              "sex": "M",
+              "insurance": "zus",
+              "receivedPension": true
+            },
+            "description": "The deceased: birthDate, sex F or M, insurance zus, krus or none; optional receivedPension, meetsPensionConditions, pendingBenefitApplication, familyMemberOfInsured, zusSubaccount, ofeMember, subaccountPensionFirstPaidMonth, ceidgBusiness, successionManagerAppointed"
+          },
+          "spouse": {
+            "type": "object",
+            "description": "Spouse: birthDate, sex; optional livedInMaritalCommunity (default true), propertyRegime wspolnosc or rozdzielnosc, ownBenefit emerytura, renta or none, incapableOfWork"
+          },
+          "children": {
+            "description": "Children: birthDate; optional inSchool, totallyIncapable",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inheritance": {
+            "type": "object",
+            "description": "Inheritance: learnedOfTitleDate, confirmation {type court or notary, date}, estateAboveExemptAmount, minorHeir"
+          },
+          "funeral": {
+            "type": "object",
+            "description": "Funeral: paidBy family, other_person, institution or nobody; date; lateIdentification"
+          }
+        },
+        "required": [
+          "deathDate",
+          "deceased"
+        ]
+      },
+      "DeathDeadlinesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset death-deadlines (see /v1/datasets/death-deadlines)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"

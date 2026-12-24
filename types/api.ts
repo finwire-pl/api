@@ -3778,6 +3778,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/housing-opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Price drops of new flats in developer price lists (dane.gov.pl) compared with the nearest notarial deeds of similar flats (Real Estate Price Register, primary market, prices adjusted for the price change in the county): verdict "cheaper than N of M similar deeds", deed price range for the flat area (price level nearby, not a forecast for this flat), first and highest price from the history (a drop after a raise is not counted), risk factors, down payment and transaction costs. Summary numbers, method parameters in use (method) and the latest test of the method (calibration). kind=state_tender: sale tenders of State Treasury property from KOWR branch schedules, starting price per hectare compared with deeds of agricultural plots in the same gmina. */
+        get: operations["HousingOpportunitiesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/housing-opportunities/tender-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Flats sold in public tenders (municipalities, counties, the State Treasury) and in bailiff or tax enforcement sales in the last 24 months, from the Real Estate Price Register, compared with comparable free-market deeds nearby: distribution of the price ratio to the median of similar deeds, split by seller, voivodeships, and the monthly finwire indices finwire_bailiff_sale_to_deeds and finwire_public_tender_to_deeds. Past sales, not offers; the register has no technical condition or encumbrances. */
+        get: operations["HousingOpportunitiesController_tenderResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/housing-opportunities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One housing opportunity with the price history of the flat; an expired opportunity has removedAt and the reason. */
+        get: operations["HousingOpportunitiesController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/build-cost": {
         parameters: {
             query?: never;
@@ -3976,6 +4027,75 @@ export interface paths {
         get: operations["LeaseNoticeController_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalog of rights to money from the Polish state (benefits, supplements, pensions, tax reliefs): id, name, group, office, form, act and article, application window, finwire.pl page, the last and the next change of amounts; list of typical households */
+        get: operations["EntitlementsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/entitlements/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All rights for one typical household on a day: eligible tak/nie/zalezy with the reason, amount in PLN with the period, application deadline, office, form, act */
+        get: operations["EntitlementsController_typical"];
+        put?: never;
+        /** All rights for your household on a day (household in the JSON body, not stored): eligible tak/nie/zalezy with the reason, amount in PLN with the period, application deadline, office, form, act */
+        post: operations["EntitlementsController_evaluate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/entitlements/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who gains, how much and from when: one right for 12 typical households before and after a change of the rule or the amounts; without dates the next announced change */
+        get: operations["EntitlementsController_compare"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/death-deadlines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deadlines after the death of a close person in Poland: death registration, funeral allowance (ZUS, KRUS), unpaid benefits, family pension and widow pension (from which day an application gives payment from the start), ZUS subaccount and OFE, accepting or rejecting the inheritance (also for a minor child), SD-Z2 tax exemption, SD-3 and restoration of the deadline, succession manager of a sole-trader business; each item with applies, start, deadline, days left and the legal basis. The case is in the JSON body and is not stored. */
+        post: operations["DeathDeadlinesController_compute"];
         delete?: never;
         options?: never;
         head?: never;
@@ -15328,6 +15448,11 @@ export interface components {
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        HousingOpportunitiesResponseDto: {
+            /** @description Projection of the dataset housing-opportunities (see /v1/datasets/housing-opportunities) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         BuildCostResponseDto: {
             /** @description Projection of the dataset build-cost (see /v1/datasets/build-cost) */
             data: Record<string, never>;
@@ -15499,6 +15624,73 @@ export interface components {
         };
         LeaseNoticeResponseDto: {
             /** @description Projection of the dataset lease-notice (see /v1/datasets/lease-notice) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        EntitlementsResponseDto: {
+            /** @description Projection of the dataset (see /v1/datasets/{id}) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        EvaluateBodyDto: {
+            /**
+             * @description Day of the assessment, YYYY-MM-DD; default today
+             * @example 2027-01-15
+             */
+            date?: string;
+            /**
+             * @description Only rights of this group
+             * @enum {string}
+             */
+            group?: "rodzina" | "podatki" | "senior" | "opieka" | "po-smierci" | "pomoc-spoleczna" | "praca";
+            /**
+             * @description Household: members (1-15) and optional housing, singleParent, jointTaxFiling, funeral, inheritance. See the dataset page entitlements-evaluate for every field.
+             * @example {
+             *       "members": [
+             *         {
+             *           "role": "wnioskodawca",
+             *           "sex": "K",
+             *           "age": 72,
+             *           "maritalStatus": "wdowiec",
+             *           "benefits": [
+             *             {
+             *               "kind": "emerytura",
+             *               "gross": 2900
+             *             }
+             *           ]
+             *         }
+             *       ]
+             *     }
+             */
+            household: Record<string, never>;
+        };
+        DeathCaseBodyDto: {
+            /**
+             * @description Date of death, YYYY-MM-DD
+             * @example 2026-12-01
+             */
+            deathDate: string;
+            /**
+             * @description The deceased: birthDate, sex F or M, insurance zus, krus or none; optional receivedPension, meetsPensionConditions, pendingBenefitApplication, familyMemberOfInsured, zusSubaccount, ofeMember, subaccountPensionFirstPaidMonth, ceidgBusiness, successionManagerAppointed
+             * @example {
+             *       "birthDate": "1950-03-10",
+             *       "sex": "M",
+             *       "insurance": "zus",
+             *       "receivedPension": true
+             *     }
+             */
+            deceased: Record<string, never>;
+            /** @description Spouse: birthDate, sex; optional livedInMaritalCommunity (default true), propertyRegime wspolnosc or rozdzielnosc, ownBenefit emerytura, renta or none, incapableOfWork */
+            spouse?: Record<string, never>;
+            /** @description Children: birthDate; optional inSchool, totallyIncapable */
+            children?: string[];
+            /** @description Inheritance: learnedOfTitleDate, confirmation {type court or notary, date}, estateAboveExemptAmount, minorHeir */
+            inheritance?: Record<string, never>;
+            /** @description Funeral: paidBy family, other_person, institution or nobody; date; lateIdentification */
+            funeral?: Record<string, never>;
+        };
+        DeathDeadlinesResponseDto: {
+            /** @description Projection of the dataset death-deadlines (see /v1/datasets/death-deadlines) */
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
@@ -20464,6 +20656,88 @@ export interface operations {
             };
         };
     };
+    HousingOpportunitiesController_list: {
+        parameters: {
+            query?: {
+                /** @description dev_drop = drop in a developer price list; state_tender = KOWR sale tender of State Treasury property; public_tender_result = past tender or bailiff sale from the Real Estate Price Register (history, not an offer; left out without this parameter); other kinds have no data yet */
+                kind?: "dev_drop" | "state_tender" | "public_tender_result" | "bailiff_auction" | "tax_auction" | "bankruptcy_sale";
+                /** @description City slug */
+                city?: string;
+                /** @description Highest price, PLN */
+                max_price?: string;
+                /** @description Smallest area, m2 */
+                min_area?: string;
+                /** @description Largest area, m2 */
+                max_area?: string;
+                /** @description Number of rooms, 1-10 (5 = 5 or more) */
+                rooms?: string;
+                /** @description true = only the strong verdict (thresholds in method.strongShare and method.strongDropFromMax of the response) */
+                strong_only?: string;
+                /** @description score (default), drop, price, newest, soonest (nearest tender date) */
+                sort?: "score" | "drop" | "price" | "newest" | "soonest";
+                /** @description 1-100 */
+                limit?: string;
+                offset?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HousingOpportunitiesResponseDto"];
+                };
+            };
+        };
+    };
+    HousingOpportunitiesController_tenderResults: {
+        parameters: {
+            query?: {
+                /** @description all (default), przetarg = public tenders, egzekucja = bailiff and tax enforcement sales */
+                scope?: "all" | "przetarg" | "egzekucja";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HousingOpportunitiesResponseDto"];
+                };
+            };
+        };
+    };
+    HousingOpportunitiesController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HousingOpportunitiesResponseDto"];
+                };
+            };
+        };
+    };
     BuildCostController_get: {
         parameters: {
             query?: {
@@ -20854,6 +21128,127 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeaseNoticeResponseDto"];
+                };
+            };
+        };
+    };
+    EntitlementsController_list: {
+        parameters: {
+            query?: {
+                /** @description Only rights of this group */
+                group?: "rodzina" | "podatki" | "senior" | "opieka" | "po-smierci" | "pomoc-spoleczna" | "praca";
+                /** @description Only this right */
+                id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementsResponseDto"];
+                };
+            };
+        };
+    };
+    EntitlementsController_typical: {
+        parameters: {
+            query: {
+                /** @description Id of a typical household from typicalHouseholds in /v1/entitlements */
+                household: string;
+                /** @description Day of the assessment, YYYY-MM-DD; default today */
+                date?: string;
+                group?: "rodzina" | "podatki" | "senior" | "opieka" | "po-smierci" | "pomoc-spoleczna" | "praca";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementsResponseDto"];
+                };
+            };
+        };
+    };
+    EntitlementsController_evaluate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluateBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementsResponseDto"];
+                };
+            };
+        };
+    };
+    EntitlementsController_compare: {
+        parameters: {
+            query: {
+                /** @description Id of the right from /v1/entitlements */
+                id: string;
+                /** @description Day before the change, YYYY-MM-DD */
+                before?: string;
+                /** @description Day after the change, YYYY-MM-DD; with only before given: today */
+                after?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementsResponseDto"];
+                };
+            };
+        };
+    };
+    DeathDeadlinesController_compute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeathCaseBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeathDeadlinesResponseDto"];
                 };
             };
         };
