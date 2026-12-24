@@ -3625,6 +3625,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/grid-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Grid connection queue of PSE (Polish transmission system operator): projects in the queue and projects that dropped out in each monthly version of the list (conditions expired, application withdrawn, agreement terminated, vanished from the list), with MW. Released capacity is not free grid capacity. */
+        get: operations["GridQueueController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/grid-queue/dropped": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Projects that dropped out of the grid connection queue, largest power first. Released capacity is not free grid capacity. */
+        get: operations["GridQueueController_dropped"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/grid-queue/stations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stations with projects in the queue or dropped out: count and MW (a project with several connection points counts at each station), coordinates when known */
+        get: operations["GridQueueController_stations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/grid-queue/stations/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One station: projects in the queue, dropped out and others, largest power first */
+        get: operations["GridQueueController_station"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/metals/prices": {
         parameters: {
             query?: never;
@@ -3821,6 +3889,23 @@ export interface paths {
         };
         /** One housing opportunity with the price history of the flat; an expired opportunity has removedAt and the reason. */
         get: operations["HousingOpportunitiesController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/listed-developer-exits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekly count of flats that left the price lists of developers listed on the Warsaw Stock Exchange (such as ATAL and Dom Development), from the daily price-list files on dane.gov.pl: the current quarter to date (dataThrough, days elapsed of days total, provisional exits), weekly series, regions where the company reports them, quarterly forecasts frozen before the company report (sha256 always; numbers after the report) and their settlement against the net sales from the company current report (ESPI) with a link to it. Company history of reported sales by quarter. An exit is not a signed sale. */
+        get: operations["ListedDeveloperExitsController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4179,6 +4264,57 @@ export interface paths {
         };
         /** finwire Healthcare Index (finwire_healthcare_index, 0-100), finwire Access to Care Index (finwire_care_access_index, days) and finwire Care Funding Index (finwire_care_funding_per_capita, PLN of NFZ contracts per inhabitant) for 16 voivodeships and Poland, with doctors and nurses per 10,000, healthy life years, deaths under 65, monthly trend, the rank correlation of money and waiting time, health expenditure in EU countries (Eurostat) and the statutory minimum of public health spending in % of GDP */
         get: operations["HealthcareController_regions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/healthcare/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** NFZ facilities near a point or a city with their forecast waiting time (PCUŚ) for one benefit, the day the facility reported it, the previous reading, patients waiting and admitted in the month (finwire.pl: months to clear the list, PCUŚ trend), distance, and the median of the voivodeship of the starting point. Shortest wait first, then distance. Facilities run by one doctor (individual practices) have name and website null. Information, not medical advice. Source: NFZ, https://api.nfz.gov.pl/ */
+        get: operations["HealthcareController_places"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/healthcare/places/benefits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Benefits with active NFZ queues and the number of queues in Poland, most queues first: the values for benefit in /v1/healthcare/places. Source: NFZ, https://api.nfz.gov.pl/ */
+        get: operations["HealthcareController_placeBenefits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/healthcare/places/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One NFZ queue of a facility with every reading of the forecast waiting time (PCUŚ) since finwire.pl started to read it. id from /v1/healthcare/places. Source: NFZ, https://api.nfz.gov.pl/ */
+        get: operations["HealthcareController_place"];
         put?: never;
         post?: never;
         delete?: never;
@@ -15403,6 +15539,11 @@ export interface components {
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        GridQueueResponseDto: {
+            /** @description Projection of the dataset grid-queue (see /v1/datasets/grid-queue) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         MetalPricesResponseDto: {
             /** @description Projection of the dataset metal-prices (see /v1/datasets/metal-prices) */
             data: Record<string, never>;
@@ -15450,6 +15591,11 @@ export interface components {
         };
         HousingOpportunitiesResponseDto: {
             /** @description Projection of the dataset housing-opportunities (see /v1/datasets/housing-opportunities) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        ListedDeveloperExitsResponseDto: {
+            /** @description Projection of the dataset listed-developer-exits (see /v1/datasets/listed-developer-exits) */
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
@@ -15716,6 +15862,16 @@ export interface components {
         };
         HealthcareRegionsResponseDto: {
             /** @description Projection of the dataset healthcare (see /datasets/healthcare) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        HealthcarePlacesResponseDto: {
+            /** @description Projection of the dataset healthcare-places (see /datasets/healthcare-places) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        HealthcarePlaceBenefitsResponseDto: {
+            /** @description Projection of the dataset healthcare-place-benefits (see /datasets/healthcare-place-benefits) */
             data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
@@ -20450,6 +20606,99 @@ export interface operations {
             };
         };
     };
+    GridQueueController_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridQueueResponseDto"];
+                };
+            };
+        };
+    };
+    GridQueueController_dropped: {
+        parameters: {
+            query?: {
+                offset?: unknown;
+                /** @description 1-500, default 50 */
+                limit?: unknown;
+                /** @description Words in the object name, company name or location (2-100 characters) */
+                q?: unknown;
+                kind?: "conditions_expired" | "application_withdrawn" | "agreement_terminated" | "vanished";
+                /** @description Installation type as in the list (PV, FW, MEE ...) */
+                technology?: unknown;
+                /** @description Station key from /v1/grid-queue/stations */
+                station?: unknown;
+                /** @description Only drops in list versions with this "as of" date or later (YYYY-MM-DD) */
+                since?: unknown;
+                operator?: "pse";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridQueueResponseDto"];
+                };
+            };
+        };
+    };
+    GridQueueController_stations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridQueueResponseDto"];
+                };
+            };
+        };
+    };
+    GridQueueController_station: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Station key from /v1/grid-queue/stations */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridQueueResponseDto"];
+                };
+            };
+        };
+    };
     MetalsController_prices: {
         parameters: {
             query?: {
@@ -20734,6 +20983,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HousingOpportunitiesResponseDto"];
+                };
+            };
+        };
+    };
+    ListedDeveloperExitsController_get: {
+        parameters: {
+            query?: {
+                /** @description Company id, e.g. atal or dom-development; default all */
+                company?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListedDeveloperExitsResponseDto"];
                 };
             };
         };
@@ -21398,6 +21669,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthcareRegionsResponseDto"];
+                };
+            };
+        };
+    };
+    HealthcareController_places: {
+        parameters: {
+            query: {
+                /** @description Benefit name as in the NFZ API; list with queue counts: /v1/healthcare/places/benefits */
+                benefit: string;
+                /** @description Latitude of the starting point (48-56), with lon */
+                lat?: string;
+                /** @description Longitude of the starting point (13-25), with lat */
+                lon?: string;
+                /** @description City instead of lat/lon (with or without Polish letters) */
+                city?: string;
+                /** @description Radius in km, 1-100; default 25 */
+                radiusKm?: string;
+                /** @description 1 stable (default), 2 urgent (the doctor marks urgency on the referral) */
+                case?: "1" | "2";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthcarePlacesResponseDto"];
+                };
+            };
+        };
+    };
+    HealthcareController_placeBenefits: {
+        parameters: {
+            query?: {
+                /** @description 1 stable (default), 2 urgent */
+                case?: "1" | "2";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthcarePlaceBenefitsResponseDto"];
+                };
+            };
+        };
+    };
+    HealthcareController_place: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Stable queue id from /v1/healthcare/places (the NFZ queue id changes every month) */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthcarePlacesResponseDto"];
                 };
             };
         };
