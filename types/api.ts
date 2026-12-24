@@ -14888,11 +14888,49 @@ export interface components {
             disagree: number;
             partly: number;
         };
+        TaxRulingMonthTaxDto: {
+            /** @enum {string} */
+            tax: "PIT" | "CIT" | "VAT" | "PCC" | "PSD" | "AKCYZA";
+            /** @description agree + disagree + partly */
+            cases: number;
+            agree: number;
+            disagree: number;
+            partly: number;
+        };
+        TaxRulingMonthOutcomesDto: {
+            period: components["schemas"]["TaxRulingPeriodDto"] | null;
+            /** @description agree + disagree + partly */
+            cases: number;
+            agree: number;
+            disagree: number;
+            partly: number;
+            /** @description Days with rulings in the month that were read in full */
+            readDays: number;
+            /** @description Days with rulings in the month */
+            publishingDays: number;
+            /** @description Every tax with cases; few cases give a random share */
+            byTax: components["schemas"]["TaxRulingMonthTaxDto"][];
+        };
+        TaxRulingMonthDto: {
+            /**
+             * @description First day of the month
+             * @example 2026-11-01
+             */
+            month: string;
+            /** @description Days of the month on the EUREKA list; the current month ends on the last listed day */
+            period: components["schemas"]["TaxRulingPeriodDto"] | null;
+            /** @description Individual KIS rulings published in these days (from the EUREKA list, complete) */
+            rulingsPublished: number;
+            /** @description Outcomes from days with every ruling read; period = first to last such day; null = no such day yet */
+            outcomes: components["schemas"]["TaxRulingMonthOutcomesDto"] | null;
+        };
         TaxRulingAgreementDataDto: {
             byTax: components["schemas"]["TaxRulingAgreementTaxDto"][];
             total: components["schemas"]["TaxRulingAgreementRowDto"] | null;
             /** @description Individual rulings published in the period, also the ones not counted */
             rulingsPublished: number;
+            /** @description Months of publication, oldest first */
+            byMonth: components["schemas"]["TaxRulingMonthDto"][];
             notice: string;
             noticeEn: string;
             pageUrl: string;
@@ -19622,6 +19660,32 @@ export interface operations {
                 /** @description Voluntary sickness insurance, true/false */
                 sickness?: string;
                 lang?: "en" | "pl";
+                /** @description path: activity id from the finwire catalogue (e.g. programowanie, projektowanie-graficzne); wins over description */
+                activity?: string;
+                /** @description path: what the business will do, in plain Polish words, up to 400 characters; matched to the catalogue (PKD code, ryczałt rate). Not stored or logged. */
+                description?: string;
+                /** @description path: who pays - firmy (companies), osoby (private persons), mieszane (both); default firmy */
+                clients?: "firmy" | "osoby" | "mieszane";
+                /** @description path: pierwsza (first business), dawno (last one closed over 60 months ago), niedawno (more recently); default pierwsza */
+                history?: "pierwsza" | "dawno" | "niedawno";
+                /** @description path: services for a former or current employer in the scope of the job, this or last year, true/false */
+                former_employer?: string;
+                /** @description path: also employed with at least the minimum wage, true/false */
+                employed?: string;
+                /** @description path: clients or service suppliers in other EU countries (EU VAT), true/false */
+                eu?: string;
+                /** @description path: joint marital property - tak (yes), nie (no), brak (not applicable); default brak */
+                spouse?: "tak" | "nie" | "brak";
+                /** @description path: business at the home address, true/false, default true */
+                home_office?: string;
+                /** @description path: register as an active VAT payer despite the exemption, true/false */
+                voluntary_vat?: string;
+                /** @description true = add the path block (PKD 2025 code and ryczałt rate, tax form comparison and recommendation, ZUS stage, VAT, answers for the CEIDG-1 and VAT-R fields, business account, 90-day calendar, advisor notes) also without other path parameters. Any path parameter below adds it too. Texts in the path block are in Polish. */
+                path?: string;
+                /** @description path: with former_employer, the same work done in the job only in the year before the start (flat tax allowed, ryczałt and ZUS reliefs not), true/false */
+                former_employer_last_year?: string;
+                /** @description path: private clients pay fully by bank transfer (condition of cash register exemptions by type of sale), true/false */
+                pays_to_account?: string;
             };
             header?: never;
             path?: never;

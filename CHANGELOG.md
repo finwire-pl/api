@@ -7,6 +7,9 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
 ### Added
 
+- `GET /v1/business-poland/start`: optional path parameters `activity`, `description` (up to 400 characters, not stored), `clients` (`firmy`, `osoby`, `mieszane`), `history` (`pierwsza`, `dawno`, `niedawno`), `former_employer`, `employed`, `eu`, `spouse` (`tak`, `nie`, `brak`), `home_office`, `voluntary_vat`, or `path=true`. With any of them the response has a new `path` block: activity from the catalogue (PKD 2025 code, ryczałt rate with legal basis and alternatives, advisor note), `guess` (matches of the description with score), `lumpSumRate`, `taxOptions` (tax scale, flat tax, ryczałt for the first 12 months, with the reason when a form is not available), `recommendedTax`, `tax`, `zusStage`, `vatActive`, `vatReason`, `filing`, `account`, `ceidg1` and `vatR` (answers for the form fields), `calendar` (first 90 days) and `advisor` (points the tool cannot decide). Texts in `path` are in Polish. Same engine as `https://finwire.pl/jak-zalozyc-dzialalnosc`. With path parameters, the 3-year plan fields (`tax`, `steps`, `stages`, `segments`, `years`, `totals`, `vat`, `cashRegister`) describe the same case: the tax form is the recommended one when `tax` is not given. Requests without path parameters return the same fields as before.
+- MCP server 1.79.0: `plan_business_start` accepts `activity_description`, `clients`, `history`, `former_employer`, `employed_min_wage`, `eu_clients`, `spouse_joint_property`, `voluntary_vat`; the summary gives the PKD code, ryczałt rate and basis, recommended tax form, ZUS, VAT, the number of CEIDG-1 fields and the advisor notes.
+
 - `GET /v1/agri/weekly` - weekly purchase prices of wheat, rapeseed, pigs, cattle and other products in Poland (Ministry of Agriculture, ZSRIR), with the typical range of price changes and the Finwire Agrocast forecast of the pig price for 8 weeks.
 - `GET /v1/metals/prices` - monthly prices of copper and aluminium in USD per tonne and PLN per kg (World Bank, NBP), with the typical range of price changes and the World Bank forecast.
 - `GET /v1/scrap-prices` - average prices of copper, aluminium and steel scrap in Poland's foreign trade (Eurostat Comext), with the finwire estimate for the months not published yet. These are wholesale prices at the border, not scrapyard prices.
@@ -22,6 +25,7 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 - `GET /v1/tax-rulings/agreement` - dataset `tax-ruling-agreement`: how often KIS agrees with the applicant, by tax and in total, with the period.
 - `GET /v1/tax-rulings/exam` - dataset `tax-ruling-exam`: weekly public test of the finwire forecast of KIS rulings against four simple rules.
 - MCP server 1.78.0: new tools `ask_tax_rulings` and `get_tax_ruling_scoreboard`.
+- `GET /v1/tax-rulings/agreement`: new field `byMonth` - individual KIS rulings published in each month (from the EUREKA list) and, for days with every ruling read, the outcomes in total and by tax.
 
 ### Changed
 
