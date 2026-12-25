@@ -514,6 +514,194 @@
         ]
       }
     },
+    "/v1/series": {
+      "get": {
+        "operationId": "SeriesCompareController_catalog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesCompareResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Catalog of series families for /v1/series/compare: id pattern, label, unit, frequency, areas, first period, source and licence. Only series that may be redistributed (no GPW Benchmark data).",
+        "tags": [
+          "Time series"
+        ]
+      }
+    },
+    "/v1/series/areas": {
+      "get": {
+        "operationId": "SeriesCompareController_areas",
+        "parameters": [
+          {
+            "name": "domain",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "gmina"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name, 2-60 characters, Polish letters optional",
+            "schema": {
+              "example": "Krak\u00f3w",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesCompareResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Municipalities (gminy) for series families with areaDomain \"gmina\": area slug \"g\" + 7-digit TERYT code, name and province",
+        "tags": [
+          "Time series"
+        ]
+      }
+    },
+    "/v1/series/compare": {
+      "get": {
+        "operationId": "SeriesCompareController_compare",
+        "parameters": [
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last period of the window",
+            "schema": {
+              "example": "2026-Q3"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First period of the window",
+            "schema": {
+              "example": "2015-Q1"
+            }
+          },
+          {
+            "name": "area",
+            "required": false,
+            "in": "query",
+            "description": "Replaces the area in a and b",
+            "schema": {
+              "example": "warszawa"
+            }
+          },
+          {
+            "name": "f",
+            "required": false,
+            "in": "query",
+            "description": "Result frequency; default the coarsest of a and b, a daily series without f and from gets M",
+            "schema": {
+              "enum": [
+                "D",
+                "M",
+                "Q",
+                "Y"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "base",
+            "required": false,
+            "in": "query",
+            "description": "Base period for real and index100, or latest (default)",
+            "schema": {
+              "example": "latest"
+            }
+          },
+          {
+            "name": "lag",
+            "required": false,
+            "in": "query",
+            "description": "pct_change: previous period (default) or year on year",
+            "schema": {
+              "enum": [
+                "prev",
+                "yoy"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "t",
+            "required": false,
+            "in": "query",
+            "description": "Transformation, default none",
+            "schema": {
+              "enum": [
+                "none",
+                "pct_change",
+                "real",
+                "in_wages",
+                "ratio",
+                "index100"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "b",
+            "required": false,
+            "in": "query",
+            "description": "Second series id (required for t=ratio)",
+            "schema": {
+              "example": "gus.wage.enterprise_gross.malopolskie"
+            }
+          },
+          {
+            "name": "a",
+            "required": true,
+            "in": "query",
+            "description": "Series id from GET /v1/series (family + \".\" + area)",
+            "schema": {
+              "example": "gus.housing.median_m2.krakow"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesCompareResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One or two series side by side, or one series changed: real terms (CPI of GUS), in average wages, ratio a/b, index 100, percent change. A comparison that cannot be made returns ok false with a refusal code (HTTP 200).",
+        "tags": [
+          "Time series"
+        ]
+      }
+    },
     "/v1/bonds": {
       "get": {
         "operationId": "ReferenceController_bonds",
@@ -12058,6 +12246,22 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/UnemploymentHistoryDataDto"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "SeriesCompareResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset series-compare (see /v1/datasets/series-compare)"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMetaDto"

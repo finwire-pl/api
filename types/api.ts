@@ -259,6 +259,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalog of series families for /v1/series/compare: id pattern, label, unit, frequency, areas, first period, source and licence. Only series that may be redistributed (no GPW Benchmark data). */
+        get: operations["SeriesCompareController_catalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/series/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Municipalities (gminy) for series families with areaDomain "gmina": area slug "g" + 7-digit TERYT code, name and province */
+        get: operations["SeriesCompareController_areas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/series/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One or two series side by side, or one series changed: real terms (CPI of GUS), in average wages, ratio a/b, index 100, percent change. A comparison that cannot be made returns ok false with a refusal code (HTTP 200). */
+        get: operations["SeriesCompareController_compare"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/bonds": {
         parameters: {
             query?: never;
@@ -4963,6 +5014,11 @@ export interface components {
         };
         UnemploymentHistoryResponseDto: {
             data: components["schemas"]["UnemploymentHistoryDataDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        SeriesCompareResponseDto: {
+            /** @description Projection of the dataset series-compare (see /v1/datasets/series-compare) */
+            data: Record<string, never>;
             meta: components["schemas"]["ResponseMetaDto"];
         };
         BondEntryDto: {
@@ -16204,6 +16260,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UnemploymentHistoryResponseDto"];
+                };
+            };
+        };
+    };
+    SeriesCompareController_catalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesCompareResponseDto"];
+                };
+            };
+        };
+    };
+    SeriesCompareController_areas: {
+        parameters: {
+            query: {
+                domain: "gmina";
+                /** @description Part of the name, 2-60 characters, Polish letters optional */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesCompareResponseDto"];
+                };
+            };
+        };
+    };
+    SeriesCompareController_compare: {
+        parameters: {
+            query: {
+                /** @description Last period of the window */
+                to?: unknown;
+                /** @description First period of the window */
+                from?: unknown;
+                /** @description Replaces the area in a and b */
+                area?: unknown;
+                /** @description Result frequency; default the coarsest of a and b, a daily series without f and from gets M */
+                f?: "D" | "M" | "Q" | "Y";
+                /** @description Base period for real and index100, or latest (default) */
+                base?: unknown;
+                /** @description pct_change: previous period (default) or year on year */
+                lag?: "prev" | "yoy";
+                /** @description Transformation, default none */
+                t?: "none" | "pct_change" | "real" | "in_wages" | "ratio" | "index100";
+                /** @description Second series id (required for t=ratio) */
+                b?: unknown;
+                /** @description Series id from GET /v1/series (family + "." + area) */
+                a: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesCompareResponseDto"];
                 };
             };
         };

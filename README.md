@@ -59,6 +59,7 @@ Each dataset name links to its documentation page with fields, source and citati
 | [CPI inflation](https://public-api.finwire.pl/datasets/cpi) (YoY, MoM) | `/v1/series/cpi` | [GUS](https://stat.gov.pl) | monthly | since 1982 |
 | [NBP exchange rates](https://public-api.finwire.pl/datasets/fx) (table A mid, table C bid/ask) | `/v1/series/fx/{code}` | [NBP](https://nbp.pl/statystyka-i-sprawozdawczosc/kursy) | daily (business days) | up to 10 years |
 | [Most expensive currencies against PLN](https://public-api.finwire.pl/datasets/fx-ranking) (NBP tables A and B of the same day, place 52 weeks earlier) | `/v1/series/fx-ranking` | [NBP](https://nbp.pl/statystyka-i-sprawozdawczosc/kursy/tabela-b/) | weekly (table B) | current and 52 weeks earlier |
+| [Series comparison](https://public-api.finwire.pl/datasets/series-compare): one or two series in real terms (CPI), in average wages (e.g. m² of a flat for one wage), as a ratio, index 100 or percent change; flat prices, wages, CPI, retail prices, FX, gold, unemployment, NBP rate, macro indicators, PIT by municipality | `/v1/series/compare` | [GUS](https://stat.gov.pl), [NBP](https://nbp.pl), Ministry of Finance ([dane.gov.pl](https://dane.gov.pl)), [Eurostat](https://ec.europa.eu/eurostat); comparisons by finwire.pl | as the source of each series | from the first period of each series (`GET /v1/series`) |
 | [10-year government bond yields](https://public-api.finwire.pl/datasets/bond-yields): PL, DE, euro area, EU + spreads, `finwire_pl_de_yield_spread` | `/v1/series/bond-yields/{geo}` | [Eurostat irt_lt_mcby_m](https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table) | monthly | since 2001 |
 | [Retail government bonds](https://public-api.finwire.pl/datasets/bonds) (OTS, ROR, DOR, TOS, COI, EDO, ROS, ROD) | `/v1/bonds` | [Ministry of Finance](https://www.obligacjeskarbowe.pl) | monthly issues | current issues |
 | [Flat transaction prices per m²](https://public-api.finwire.pl/datasets/transaction-prices) (median, quartiles, primary/secondary) - 17 cities and their districts | `/v1/housing/transactions/{city}` | Real Estate Price Register (RCN, [GUGiK](https://www.geoportal.gov.pl) + city registers) | quarterly, ingested daily | last 12 quarters per city |
@@ -282,7 +283,7 @@ print(payload["meta"]["citation"])
 
 Tools (all read-only, each with `outputSchema`):
 
-- Macro: `get_macro_snapshot`, `list_macro_indicators`, `get_macro_indicator`, `compare_macro_indicators`, `get_macro_changes`, `get_macro_calendar`
+- Macro: `get_macro_snapshot`, `list_macro_indicators`, `get_macro_indicator`, `compare_macro_indicators`, `compare_series` (one or two series in real terms, in average wages, as a ratio or index 100), `get_macro_changes`, `get_macro_calendar`
 - Rates and prices: `get_interest_rates` (NBP), `get_statutory_interest` (statutory, tax and B2B interest), `get_currency_rates` (NBP FX, gold, gold by fineness and ounce in USD with `fineness=true`, silver with `code` `XAG`), `get_fuel_prices` (maximum fuel prices, crude oil Brent and WTI in USD and PLN, EIA, crude per litre and `finwire_crude_share_pb95`; topics `lpg` and `heating_oil`: LPG and heating oil prices in Poland, European Commission, `finwire_lpg_share_pb95`), `get_energy_prices` (URE electricity and gas tariffs), `get_prosumer_prices` (RCEm, RCE and `finwire_prosumer_gap` for net billing prosumers), `get_retail_prices` (GUS shop prices, finwire shopping basket, excise duty in prices of cigarettes, alcohol and fuel, `finwire_cigarette_excise_share`)
 - Pump prices tomorrow: `get_fuel_retail_estimate` (finwire estimate of the average petrol 95 and diesel price at Polish stations from wholesale prices, with backtest error, `finwire_hurtcast_pb95`, `finwire_hurtcast_diesel`)
 - Online exchange offices: `get_exchange_office_rates` (Walutomat and InternetowyKantor.pl, compared with the NBP mid rate, no raw office rates: cost of buying and selling 1000 units with commission, spread)
@@ -431,6 +432,9 @@ Every response uses the same envelope. Values below are illustrative - call the 
 | `GET /v1/series/unemployment` | Registered unemployment rate: Poland and 16 provinces, latest month, YoY change in pp |
 | `GET /v1/series/unemployment/counties?limit=10` | Counties (powiaty) with the lowest and highest rate, `limit` 1-50 |
 | `GET /v1/series/unemployment/history?unit={unitId}` | Monthly history since 2011 for Poland (default) or a province (`unitId` from `regions[]`) |
+| `GET /v1/series` | Catalog of series families for `/v1/series/compare`: id (`family` + `.` + area), label, unit, frequency, areas, first period, source and licence; only series that may be redistributed (no GPW Benchmark data) |
+| `GET /v1/series/areas?domain=gmina&q=Kraków` | Municipalities for families with `areaDomain` `gmina`: `slug` (`g` + 7-digit TERYT code), name, province |
+| `GET /v1/series/compare?a=gus.housing.median_m2.krakow&t=in_wages` | One or two series side by side or one series changed. `t`: `none`, `pct_change` (`lag` `prev` or `yoy`), `real` (CPI of GUS at `base`), `in_wages`, `ratio` (needs `b`), `index100`; `f`, `area`, `from`, `to`. Points with `period`, `value`, `flag`; a comparison that cannot be made returns `ok: false` with a refusal `code` |
 
 ### Real estate
 

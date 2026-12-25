@@ -5,6 +5,13 @@ All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
 ## 2026-12-25
 
+### Added
+
+- `GET /v1/series` - catalog of series families for the new dataset `series-compare`: `families` (`family`, `exampleId`, `label`, `shortLabel`, `description`, `unit`, `unitKind`, `freq`, `aggregation`, `perPeriod`, `decimals`, `inWages`, `areaDomain`, `areas`, `firstPeriod`, `firstPeriodByArea`, `flags`, `source` with `name`, `url`, `license`, `termsUrl`, `sourceDataset`, `sourceUrl`, `pageUrl` or `pageUrlTemplate`), `areas` (`slug`, `name`, `level`, `parent`), `transforms`, `refusalCodes`. Only series that may be redistributed (no GPW Benchmark data).
+- `GET /v1/series/areas?domain=gmina&q=` - municipalities for families with `areaDomain` `gmina`: `slug` (`g` + 7-digit TERYT code), `name`, `parent`.
+- `GET /v1/series/compare?a=&b=&t=&lag=&base=&f=&area=&from=&to=` - one or two series side by side, or one series changed: `t` = `none`, `pct_change` (`lag` `prev` or `yoy`), `real` (CPI of GUS at `base`), `in_wages` (average gross wages of the enterprise sector of the nearest area with wage data), `ratio` (needs `b`), `index100`. Response: `ok`, `request`, `freq`, `firstPeriod`, `lastPeriod`, `cpiBase`, `wageArea`, `series` (`role` `a`, `b` or `result`, `id`, `label`, `unit`, `decimals`, `area`, `source`, `pageUrl`, `points` with `period`, `value`, `flag`). A comparison that cannot be made returns HTTP 200 with `ok: false` and `refusal` (`code`, `message`, `series`); an unknown series or area returns 404, invalid parameters 400.
+- MCP server 1.87.0: new tool `compare_series`.
+
 ### Changed
 
 - **Breaking** `GET /v1/housing-opportunities`, `GET /v1/housing-opportunities/{id}`: field `lastCut` (and its entry in `units`) is no longer returned until the price-cut assessment passes a new check of the price history; it comes back with the same shape.
