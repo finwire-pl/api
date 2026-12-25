@@ -4221,6 +4221,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/money-counter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What money a person in Poland misses in the next 12 months: automatic rights, rights that need an application or a PIT choice, and overpaying for a bank account and electricity, from the numbers in the JSON body (not stored) */
+        post: operations["MoneyCounterController_count"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/death-deadlines": {
         parameters: {
             query?: never;
@@ -4425,6 +4442,13 @@ export interface components {
             portalPage: string | null;
             /** @example https://public-api.finwire.pl/datasets/cpi */
             docsUrl: string;
+            /**
+             * @description Only on POST /v1/entitlements/evaluate and POST /v1/money-counter: input fields that were ignored (unknown field or unknown right id); empty = every field was used
+             * @example [
+             *       "household.members[0].grossPay: unknown field, ignored"
+             *     ]
+             */
+            warnings?: string[];
         };
         InterestRatesTableResponseDto: {
             data: components["schemas"]["InterestRatesTableDataDto"];
@@ -15866,6 +15890,34 @@ export interface components {
              */
             household: Record<string, never>;
         };
+        MoneyCounterBodyDto: {
+            /**
+             * @description First day of the 12 months, YYYY-MM-DD; default today
+             * @example 2027-01-15
+             */
+            date?: string;
+            /**
+             * @description Numbers of the person, all optional (a missing number gets an assumption that adds no right): salaryGross, pensionGross, age, sex, childrenAges, partner, partnerSalaryGross, married, singleParent, childAlimony, housing, account, electricity, received. See the dataset page money-counter for every field. Not stored.
+             * @example {
+             *       "salaryGross": 14000,
+             *       "partner": "bez-dochodu",
+             *       "married": true,
+             *       "childrenAges": [
+             *         8,
+             *         2
+             *       ],
+             *       "received": {
+             *         "wspolne-rozliczenie-malzonkow": "nie"
+             *       }
+             *     }
+             */
+            numbers: Record<string, never>;
+        };
+        MoneyCounterResponseDto: {
+            /** @description Projection of the dataset (see /v1/datasets/money-counter) */
+            data: Record<string, never>;
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
         DeathCaseBodyDto: {
             /**
              * @description Date of death, YYYY-MM-DD
@@ -21633,6 +21685,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EntitlementsResponseDto"];
+                };
+            };
+        };
+    };
+    MoneyCounterController_count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoneyCounterBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoneyCounterResponseDto"];
                 };
             };
         };

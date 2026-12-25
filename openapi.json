@@ -9996,6 +9996,38 @@
         ]
       }
     },
+    "/v1/money-counter": {
+      "post": {
+        "operationId": "MoneyCounterController_count",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoneyCounterBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoneyCounterResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What money a person in Poland misses in the next 12 months: automatic rights, rights that need an application or a PIT choice, and overpaying for a bank account and electricity, from the numbers in the JSON body (not stored)",
+        "tags": [
+          "Calculators"
+        ]
+      }
+    },
     "/v1/death-deadlines": {
       "post": {
         "operationId": "DeathDeadlinesController_compute",
@@ -10690,6 +10722,16 @@
           "docsUrl": {
             "type": "string",
             "example": "https://public-api.finwire.pl/datasets/cpi"
+          },
+          "warnings": {
+            "example": [
+              "household.members[0].grossPay: unknown field, ignored"
+            ],
+            "description": "Only on POST /v1/entitlements/evaluate and POST /v1/money-counter: input fields that were ignored (unknown field or unknown right id); empty = every field was used",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -41947,6 +41989,51 @@
         },
         "required": [
           "household"
+        ]
+      },
+      "MoneyCounterBodyDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-01-15",
+            "description": "First day of the 12 months, YYYY-MM-DD; default today"
+          },
+          "numbers": {
+            "type": "object",
+            "description": "Numbers of the person, all optional (a missing number gets an assumption that adds no right): salaryGross, pensionGross, age, sex, childrenAges, partner, partnerSalaryGross, married, singleParent, childAlimony, housing, account, electricity, received. See the dataset page money-counter for every field. Not stored.",
+            "example": {
+              "salaryGross": 14000,
+              "partner": "bez-dochodu",
+              "married": true,
+              "childrenAges": [
+                8,
+                2
+              ],
+              "received": {
+                "wspolne-rozliczenie-malzonkow": "nie"
+              }
+            }
+          }
+        },
+        "required": [
+          "numbers"
+        ]
+      },
+      "MoneyCounterResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Projection of the dataset (see /v1/datasets/money-counter)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ]
       },
       "DeathCaseBodyDto": {
