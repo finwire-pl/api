@@ -3,6 +3,13 @@
 Changes to the public finwire API (`https://public-api.finwire.pl`) visible to API consumers.
 All endpoints are under `/v1`. Breaking changes are marked **Breaking**.
 
+## 2026-12-25
+
+### Changed
+
+- **Breaking** `GET /v1/housing-opportunities`, `GET /v1/housing-opportunities/{id}`: field `lastCut` (and its entry in `units`) is no longer returned until the price-cut assessment passes a new check of the price history; it comes back with the same shape.
+- MCP server 1.86.1: `get_housing_opportunities` no longer gives the latest price cut assessment.
+
 ## 2026-12-24
 
 ### Added
